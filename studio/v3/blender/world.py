@@ -111,6 +111,28 @@ def grain(name, mat, h, seg=48, rows=40):
     for j in range(rows):
         for i in range(seg): k = (i + 1) % seg; F.append((j * seg + i, j * seg + k, j * seg + seg + k, j * seg + seg + i))
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); me.materials.append(mat); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
+def corn_mat(t):
+    co = t.n.new('ShaderNodeTexCoord').outputs['Object']; long_ = t.vec('MULTIPLY', co, (1, 1, .10)); n = t.noise(co, 5., 8, .62); w = t.noise(long_, 26., 7, .62, .6); f = t.noise(co, 95., 5, .7)
+    b = t.n.new('ShaderNodeBump'); t.put(b.inputs['Strength'], .75); t.put(b.inputs['Distance'], .016); t.put(b.inputs['Height'], t.math('ADD', t.math('MULTIPLY', w, 1.25), t.math('ADD', t.math('MULTIPLY', n, .7), t.math('MULTIPLY', f, .22))))
+    c = t.mix(t.ramp(n, .34, .66), (.26, .105, .026), (.70, .37, .105)); c = t.mix(t.ramp(w, .50, .30, 0., .55), c, (.11, .040, .012)); a = t.n.new('ShaderNodeAttribute'); a.attribute_name = 'deep'; c = t.mix(t.math('MULTIPLY', a.outputs['Fac'], .85), c, (.045, .016, .006))
+    p = t.new('BsdfPrincipled', Base_Color=c, Roughness=t.ramp(w, .3, .7, .62, .40)); p.inputs['Subsurface Weight'].default_value = .30; p.inputs['Subsurface Radius'].default_value = (.5, .20, .05); p.inputs['Subsurface Scale'].default_value = .12; t.l.new(b.outputs[0], p.inputs['Normal'])
+    t.put(p.inputs['Emission Color'], (1, .50, .13)); t.put(p.inputs['Emission Strength'], val(t, 'ember', 0.)); return p.outputs[0]
+def corn(name, mat, h, seg=64, rows=56, hair=0):
+    """the grain of the first shot, h tall: plump below the middle, blunt ends, a deep groove down the front, the germ at the foot of its back, a brush of hair on top"""
+    V, F, D = [], [], []; q = np.random.default_rng(12)
+    for j in range(rows + 1):
+        u = j / rows; r = max(.03, 1 - abs(2 * u - 1) ** 2.25) ** .56 * (.258 - .075 * u) * h
+        for i in range(seg):
+            a = i / seg * TAU; d = abs((a - TAU * .75 + math.pi) % TAU - math.pi); lip = 1 + .13 * math.exp(-((d - .60) / .30) ** 2); g = lip - .66 * math.exp(-(abs(d) / .20) ** 1.3) * min(1, math.sin(math.pi * clamp(u * 1.04 - .02)) * 2.4); back = abs((a - TAU * .25 + math.pi) % TAU - math.pi)
+            g -= .10 * math.exp(-((back - .55) / .12) ** 2) * math.exp(-((u - .16) / .11) ** 2) if u < .4 else 0; bend = .035 * h * math.sin(math.pi * u); V.append((math.cos(a) * r * g * 1.04, math.sin(a) * r * .90 * g + bend, (u - .5) * h)); D.append(clamp(math.exp(-(d / .13) ** 2) * math.sin(math.pi * u) * 1.2))
+    for j in range(rows):
+        for i in range(seg): k = (i + 1) % seg; F.append((j * seg + i, j * seg + k, j * seg + seg + k, j * seg + seg + i))
+    F += [tuple(range(seg))[::-1], tuple(rows * seg + i for i in range(seg))]
+    for i in range(hair):   # the brush
+        a, e = q.uniform(0, TAU), q.uniform(0, 1) ** .6; p = np.array((math.cos(a) * e * .062 * h, math.sin(a) * e * .052 * h, (.497 - .055 * e * e) * h)); o = np.array((math.cos(a) * e * .42, math.sin(a) * e * .42, 1.)) + q.normal(0, .13, 3); o /= np.linalg.norm(o); L = q.uniform(.025, .075) * h; b = len(V); s1 = np.cross(o, (0, 1, .2)); s1 /= np.linalg.norm(s1); s2 = np.cross(o, s1)
+        for t_ in (0, .5, 1): c = p + o * L * t_ + s1 * L * .10 * t_ * t_ * q.normal(); V += [tuple(c + (s1 * math.cos(z) + s2 * math.sin(z)) * .0017 * h * (1 - .8 * t_)) for z in (0, 2.1, 4.2)]; D += [0, 0, 0]
+        F += [(b + m * 3 + z, b + m * 3 + (z + 1) % 3, b + m * 3 + 3 + (z + 1) % 3, b + m * 3 + 3 + z) for m in (0, 1) for z in range(3)]
+    me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); at = me.attributes.new('deep', 'FLOAT', 'POINT'); at.data.foreach_set('value', D); me.polygons.foreach_set('use_smooth', [len(f) < 5 for f in F]); me.materials.append(mat); o = bpy.data.objects.new(name, me); bpy.context.collection.objects.link(o); return o
 def mark(R, z, mat=None, gmat=None):
     """stands upright in the plane y = 0, opens to the right as seen from -y. the back of each blade is thick, the inner edge sharp"""
     mat = mat or surface('iron', iron, .25); gmat = gmat or surface('grain', grain_mat); L = []

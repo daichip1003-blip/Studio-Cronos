@@ -18,15 +18,15 @@ def cloth(t): return t.new('BsdfPrincipled', Base_Color=(.018, .015, .014), Roug
 def motes(n, box, r, seed, col=(1, .62, .25), e=3.):
     g = np.random.default_rng(seed); m = bpy.data.materials.new('mote'); m.use_nodes = True; t = T(m.node_tree); t.n.clear(); o = t.n.new('ShaderNodeOutputMaterial'); t.l.new(t.new('Emission', Color=col, Strength=e).outputs[0], o.inputs[0]); m.cycles.emission_sampling = 'NONE'
     bm = bmesh.new()
-    for i in range(n): bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r * g.uniform(.4, 1.3), matrix=__import__('mathutils').Matrix.Translation([g.uniform(-b, b) for b in box]))
+    for i in range(n): bmesh.ops.create_icosphere(bm, subdivisions=2 if seed == 4 else 1, radius=r * g.uniform(.4, 1.3), matrix=__import__('mathutils').Matrix.Translation([g.uniform(-b, b) for b in box]))
     return obj('motes', bm, m)
 WET = dict(low=(.0025, .003, .0045), high=(.001, .0015, .003), glow=(1., .5, .17), shade=(0, 0, 0), wide=.012, near=0., cloud=0., haze=-.0001)
 class Shot:
     def __init__(s, k, tall):
         s.k, s.tall = k, tall; world(k in (2, 4)); s.c = camera((0, 0, 0), (0, 1, 0), 30); s.c.rotation_mode = 'QUATERNION'; sc = bpy.context.scene
         if k == 0:
-            s.g = grain('seed', surface('grain', grain_mat), 1., 96, 80); s.m = motes(150, (1.6, 2.2, 5.), .006, 4)
-            light('AREA', 95, (1.5, 2.1, 1.1), (0, 0, 0), .7, (1, .55, .2)); light('AREA', 30, (-1.9, 1.2, -.5), (0, 0, 0), .5, (.45, .62, 1)); light('AREA', 5, (-.6, -2.4, 1.6), (0, 0, 0), 1.2, (1, .8, .6))
+            s.g = corn('seed', surface('corn', corn_mat), 1., 220, 200, 260); s.m = motes(260, (1.6, 2.6, 5.), .0045, 4)
+            light('AREA', 150, (1.3, 2.3, 1.5), (0, 0, 0), .55, (1, .56, .20)); light('AREA', 46, (-1.7, 1.5, -.2), (0, 0, 0), .45, (.42, .60, 1)); light('AREA', 13, (-1.9, -1.3, 1.9), (0, 0, 0), .5, (1, .78, .52))
         if k == 1:
             ground(9, .30, 9, 1100, .062, None, 22); r = np.random.default_rng(5); p = Plant(); p.stalk(r, 0, 0, 1., True); me = p.mesh('one', surface('wheat', wheat)); s.g = bpy.data.objects.new('one', me); sc.collection.objects.link(s.g); s.m = motes(60, (1.6, 1.6, 1.2), .0035, 9)
         if k in (2, 4):
@@ -42,8 +42,8 @@ class Shot:
         """t = seconds into the film. gives eye, aim, half height of view, roll, distance in focus, opening"""
         k, u, q = s.k, clamp((t - CUT[s.k]) / (CUT[s.k + 1] - CUT[s.k])), t - CUT[s.k]; tall = s.tall
         if k == 0:
-            s.g.rotation_euler = (.35 + u * .5, .25 - u * .7, .6 + u * 2.6); s.g.location = (0, 0, lerp(.55, -.35, io(u)) - 2.6 * max(0, u - .86) ** 2 * 40); s.m.location = (0, 0, lerp(-1.5, 2.4, u)); set_sky(**WET, ember=smooth(0, .8, u) * .05, sunx=0, suny=1, sunz=0)
-            return (lerp(.35, -.12, u), lerp(-3.4, -2.75, u), .1), (0, 0, 0), .42 if tall else .30, lerp(.25, .02, u), 2.9, 3.
+            s.g.rotation_euler = (.30 + u * .45, .42 - u * .75, -.75 + u * .95); s.g.location = (0, 0, lerp(.55, -.35, io(u)) - 2.6 * max(0, u - .86) ** 2 * 40); s.m.location = (0, 0, lerp(-1.5, 2.4, u)); set_sky(**WET, ember=smooth(0, .8, u) * .012, sunx=0, suny=1, sunz=0)
+            return (lerp(.35, -.12, u), lerp(-3.4, -2.75, u), .1), (0, 0, 0), .40 if tall else .30, lerp(.25, .02, u), 2.85, .55
         if k == 1:
             g = 1 - (1 - u) ** 2.2; s.g.scale = (1.9 - .3 * g,) * 2 + (max(g, .01),); s.g.location = (0, 0, -.05 + .05 * g); s.g.rotation_euler = (math.sin(q * 9) * .03 * (1 - u), 0, u * 1.2); a = -2.2 + u * TAU * 2.35; el = .56 + .10 * math.sin(a); day = .5 + .5 * math.sin(a * 1. + 1.)
             sun(a, el, lerp(9., 13., day), mixc((1, .42, .16), (1, .80, .52), day), .012); set_sky(low=(.08, .058, .046), high=(.040, .052, .085), glow=(1, .5, .2), wide=.03, near=0., haze=-.002, fill=5., ripe=smooth(.35, .95, u), cloud=0.)
