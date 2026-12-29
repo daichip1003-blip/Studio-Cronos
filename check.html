@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>俺格 データの確認</title>
+<style>body{margin:0;padding:20px 16px 60px;background:#0b0c11;color:#f3f1ec;font:16px/1.6 sans-serif;max-width:640px;margin:auto}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 6px;color:#ffd23f}p{margin:6px 0}table{width:100%;border-collapse:collapse;background:#1a1d27}td{padding:8px 12px;border-bottom:1px solid #0b0c11}td+td{text-align:right;font-weight:700;overflow-wrap:anywhere}button{display:block;width:100%;margin:12px 0 0;padding:14px;border:0;font:700 17px sans-serif;background:#ffd23f;color:#111}small{color:#aab;font-size:14px}</style></head><body>
+<h1>俺格 データの確認</h1><p><small>このブラウザに残ってる記録を、読むだけのページ。書きかえも消すこともしない。</small></p><div id="o"></div>
+<button id="c">結果をコピー</button><small>記録の数字だけ。ログインの鍵は入らない。</small>
+<button id="b">バックアップを保存</button><small>全部入りのファイル。ログインの鍵も入ってるから、人に送らないこと。</small>
+<script>
+// only getItem in here: this page must never write, remove or start the game
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},par=t=>{try{const o=JSON.parse(t);return o&&typeof o=='object'?o:null}catch(e){return null}},n=v=>Number.isFinite(v)?v.toLocaleString():'なし';
+const keys=()=>{const r=[];try{for(let i=0;i<localStorage.length;i++)r.push(localStorage.key(i))}catch(e){}return r.filter(k=>k.startsWith('kakuge')).sort()};
+const row=d=>{const s=Object.values(d.pl||{}).reduce((a,b)=>a+(+b||0),0),l=Object.values(d.on||{}).reduce((a,q)=>[a[0]+(q.w||0),a[1]+(q.l||0)],[0,0]);return[['名前',d.nick||'なし'],['十番勝負ハイスコア',n(d.hs)],['勝った数',n(d.wins)],['最大コンボ',n(d.max)],['プレイ時間',Math.floor(s/3600)+'時間'+Math.floor(s%3600/60)+'分'],['オンライン成績',l[0]+'勝 '+l[1]+'敗'],['途中の十番勝負',d.run?'あり（'+((d.run.i||0)+1)+'番）':'なし']]};
+const R=[],acc=par(get('kakuge_acc')),K=keys();R.push(['このブラウザ',[['場所',location.origin],['保存データの数',K.length+'個'],['ログイン',acc?acc.n+'（最後の保存 '+(acc.t?new Date(acc.t).toLocaleString('ja-JP'):'なし')+'）':'してない']]]);
+for(const[k,t]of[['kakuge1','今の記録'],['kakuge1b','ひとつ前の控え'],['kakuge_guest','ログインする前の控え']]){const s=get(k),o=par(s),d=k=='kakuge_guest'?o&&o.d:o;R.push([t,d?row(d):[['記録',s?'こわれてる（'+s.length+'文字）':'なし']]])}
+R.push(['見つかった項目',[['名前',K.join(' ')||'なし']]]);
+const O=document.getElementById('o');for(const[t,r]of R){const h=document.createElement('h2'),b=document.createElement('table');h.textContent=t;for(const x of r){const e=b.insertRow();e.insertCell().textContent=x[0];e.insertCell().textContent=x[1]}O.append(h,b)}
+const say=(b,t)=>{b.textContent=t},txt='俺格 データの確認\n'+R.map(([t,r])=>'■'+t+'\n'+r.map(x=>x.join('：')).join('\n')).join('\n');
+document.getElementById('c').onclick=async e=>{try{await navigator.clipboard.writeText(txt);say(e.target,'コピーした')}catch(x){say(e.target,'コピーできなかった。画面を撮って送って')}};
+document.getElementById('b').onclick=e=>{const o={};for(const k of K)o[k]=get(k);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({orekaku:1,at:Date.now(),from:location.origin,data:o})],{type:'application/json'}));a.download='orekaku-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();say(e.target,'保存した（ダウンロードを見て）')};
+</script></body></html>
