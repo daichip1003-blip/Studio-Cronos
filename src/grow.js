@@ -98,7 +98,7 @@ BR.fall=(old=>function(f){if(TRK.on()&&TRK.me(f))TRK.of().fall++;return old.call
    const R=GROW.done(s.day?'d':'s',{...S,own});if(R){const q=acc.r;acc.r=s.day||!q?R:{...R,L0:q.L0,x:q.x+R.x,got:q.got+R.got,dn:[...q.dn,...R.dn],news:[...q.news.filter(z=>!R.news.some(y=>y[0]==z[0])),...R.news]}}}return old.call(this,ok)})(RUN.won);
  RUN.over=(old=>function(){old.call(this);GROW.strip(acc.r);acc.r=null})(RUN.over);
  DAY.over=(old=>function(ok,L,p){const i=DMED.findIndex(m=>p>=m[0]);if(i>=0)for(let k=i;k<3;k++)GROW.up('d','m'+(k+1));GROW.daily();store.save();old.call(this,ok,L,p);GROW.strip(acc.r);acc.r=null})(DAY.over);
- BR.res=(old=>function(){const g=G,f=g&&g.br&&!g.opt.tr&&!WT.on&&g.f[this.me],T=f&&TRK.of(),win=f&&g.kow==f.side,R=f&&GROW.done('r',{...sum(f,null,win),net:!!BN.on,own:[['ko',f.kos||0],...(win&&!T.fall?['nf']:[]),...((f.rk||9)<3?['t2']:[]),...((f.kos||0)>2?['k3']:[]),...(f.kos?[]:['r1'])]});old.call(this);GROW.strip(R)})(BR.res)}
+ BR.res=(old=>function(){const g=G,f=g&&g.br&&!g.opt.tr&&!WT.on&&g.f[this.me],T=f&&TRK.of(),win=f&&g.kow==f.side,R=f&&GROW.done('r',{...sum(f,null,win),net:!!BN.on,k:BN.on?1:XPK[store.d.lv]||1,own:[['ko',f.kos||0],...(win&&!T.fall?['nf']:[]),...((f.rk||9)<3?['t2']:[]),...((f.kos||0)>2?['k3']:[]),...(f.kos?[]:['r1'])]});old.call(this);GROW.strip(R)})(BR.res)}
 // ---- the things begin to work as the fight begins
 launch=(old=>(...a)=>{old(...a);if(G&&!G.opt.run)GROW.use()})(launch);
 RUN.go=(old=>function(...a){const g=G,r=old.apply(this,a),t0=performance.now(),t=()=>{if(G&&G!==g&&G.opt.run&&!G.bonus)GROW.use();else if(this.s&&performance.now()-t0<3e4&&scr!='ttl')setTimeout(t,60)};t();return r})(RUN.go);
