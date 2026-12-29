@@ -10,10 +10,10 @@ function nbIn(f,t){if(G.t>=208){f.ip='00';G.nd=0;return}const X=f.x;G.nd=t<150?.
  else{f.y=0;if(t<120&&t%4==0)lift(X,2,[.85,.75,1]);if(t%5==0)wisp(X,GY-60,2)}
  if(t==82){const m=META[f.pose];sfx('just',1,.6);light(X,NBP[1],1)}
  if(t>=82&&t<96){const k=Math.sin((t-82)/14*Math.PI),y=GY-(f.ip=='20'?385:510);G.nbe={x:X+f.face*44,y,k}}else G.nbe=null;
- if(t==96){f.ip='31';f.c2=-190*f.face;f.v2=-22*f.face;f.whv=.08;sfx('don',1,.6);sfx('grav',.9,.8);shake(30);rgbF([.75,.55,1],.45);for(const s of[-1,-.6,.6,1])bolt(X+s*520,GY-1150,X+s*420,GY,NBP,1.6,20);vfx('storm',X,GY-420,2100,1300,40,NBP,{back:true,a:.8});flames(X,GY-60,8,120,NBP,16,8,34);UI.nbName()}
+ if(t==96){f.ip='31';f.c2=-190*f.face;f.v2=-22*f.face;f.whv=.08;sfx('don',1,.6);sfx('grav',.9,.8);shake(30);rgbF([.75,.55,1],.45);for(const s of[-1,-.6,.6,1])bolt(X+s*520,GY-1150,X+s*420,GY,NBP,1.6,20);vfx('storm',X,GY-420,2100,1300,40,NBP,{back:true,a:.8});flames(X,GY-60,8,120,NBP,16,8,34);UI.nbName(f.sx)}
  if(t==136)f.ip='00'}
 // what always hangs around him
-function nbAura(){if(!G||G.fin||Q.parts<.35)return;for(const f of G.f){if(f.ch!='n'||f.gone||f.wth>0||G.phase=='intro'||f.st=='down')continue;const g=f.gold>0,p=g?PAL.gold:NBP;if(G.tick%8==0)wisp(f.x,GY-f.y-rnd(40,200),1,p);if(G.tick%46==0){const y=GY-f.y-rnd(150,430),s=rnd()<.5?-1:1;bolt(f.x+s*60,y,f.x+s*rnd(150,230),y+rnd(-130,90),p,.38,9)}f.stl=f.st=='idle'?(f.stl||0)+1:0;if(f.stl>70&&G.tick%16==0)lift(f.x,1,g?[1,.85,.5]:[.8,.72,.95])}}
+function nbAura(){if(!G||G.fin||Q.parts<.35)return;for(const f of G.f){if(f.ch!='n'||f.gone||f.wth>0||G.phase=='intro'||f.st=='down')continue;const g=f.gold>0||f.sx,p=g?PAL.gold:NBP;if(G.tick%8==0)wisp(f.x,GY-f.y-rnd(40,200),1,p);if(G.tick%46==0){const y=GY-f.y-rnd(150,430),s=rnd()<.5?-1:1;bolt(f.x+s*60,y,f.x+s*rnd(150,230),y+rnd(-130,90),p,.38,9)}f.stl=f.st=='idle'?(f.stl||0)+1:0;if(f.stl>70&&G.tick%16==0)lift(f.x,1,g?[1,.85,.5]:[.8,.72,.95])}}
 function nbDraw(){const e=G.nbe;if(e){cellQ(GLOW,e.x,e.y,900*e.k,60,0,.75,.4,1,e.k,1);cellQ(GLOW,e.x,e.y,300*e.k,150*e.k,0,.9,.75,1,e.k,1)}const c=G.cine;if(c&&c.type=='gold'&&c.t>=106){const f=G.f[c.own],a=cl((c.t-106)/5)*cl((152-c.t)/26);cellQ(GLOW,f.x,GY-700,620*a+60,3200,0,1,.62,.16,a*.8,1);cellQ(GLOW,f.x,GY-700,220*a+20,3400,0,1,.93,.7,a*.9,1)}}
 // ---- his blows. nobody else is this fast, nobody else hits this hard, and vegetables fly.
 // in an equal match every number of his is cut down to this share, his legs to eqN (moves.js)

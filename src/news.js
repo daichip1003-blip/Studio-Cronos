@@ -2,6 +2,7 @@
 // only things players should know about; small repairs and moved buttons are not listed and keep the version.
 // numbers: 1.<something big>.<something smaller>
 const NEWS=[
+ {v:'1.3.0',d:'12/29',t:'フレンドとチャット・さそい',w:'年始のアップデートで、ガチャが始まる。始まったら、ショップで好きなキャラを選んで買えなくなる。ほしいキャラがいる人は、今のうちに',l:['フレンドとチャットができる。マイページの「フレンド」から','遊んでるフレンドを、タイマンか乱闘にさそえる。試合中の人には、試合が終わったら届く','「1戦だけ」は、相手が強いほど経験値が多い。ふつう1.5倍、つよい1.8倍','今日の影に、順位のごほうびを表示','音量を、右のバーで好きなように変えられる','長押しで文字が選ばれて、青くなるのを直した','ランキングの点数が、右で切れるのを直した','プレイ時間のランキングのキャラが、マイページで選んだキャラになった']},
  {v:'1.2.2',d:'12/26',t:'プレゼントとプロフィールのキャラ',l:['もらったエッグプラントや買ったアイテムは、プレゼントに届く。受け取ると使える','マイページで、プロフィールのキャラを選べるようにした','キャラの解放は、強いキャラほど高くした（100〜200）']},
  {v:'1.2.1',d:'12/26',t:'スティックの直しと、お知らせ',l:['スティックを離しても、同じ方向に倒れたままになるバグを直した','試合が終わった画面で、ミッションを見れるようにした。クリアしたやつも出る','お知らせのページを作った。まだ見てない時は光る']},
  {v:'1.2.0',d:'12/26',t:'レベル・ミッション・ショップ・フレンド',l:['試合をすると経験値が入って、レベルが上がる。上がるとエッグプラントがもらえる','今日のミッションが毎日4つ。モードごとのミッションも30種類ずつ','ショップで、キャラの解放とアイテムの購入','かずき以降の9人はロック。エッグプラントは最初から100もらえる。練習なら全員試せる','マイページとフレンド。オンラインのフレンドを対戦にさそえる','今日の影の1〜3位に、次の日エッグプラント','Jakeの口癖を「Hello, everybody Jake here」にした']},
@@ -10,7 +11,7 @@ const NEWS=[
 const NWS={
  mark(){if(store.d.nwv=='3.1')store.d.nwv='1.2.1';/* the same notice under its first number */$('#nwb').classList.toggle('new',store.d.nwv!==NEWS[0].v)},
  open(){store.d.nwv=NEWS[0].v;store.save();MYP.frame('お知らせ','NEWS');SHOP.tap=()=>{};menu('#mnu',[{t:'バグを報告',s:'くわしい情報をコピー',f:()=>DIAG.open()},{t:'もどる',f:title}],{i:1,back:title});
-  $('#hub').innerHTML=`<div class="myp oth"><div class="scw"><div class="nws">${NEWS.map((n,i)=>`<section class="${i?'':'top_'}"><h4><b>Ver ${n.v}</b>${n.t}<em>${n.d}</em></h4><ul>${n.l.map(t=>`<li>${t}</li>`).join('')}</ul></section>`).join('')}</div></div></div>`;LGL.go(0,1)}};
+  $('#hub').innerHTML=`<div class="myp oth"><div class="scw"><div class="nws">${NEWS.map((n,i)=>`<section class="${i?'':'top_'}"><h4><b>Ver ${n.v}</b>${n.t}<em>${n.d}</em></h4>${n.w?`<p class="wrn"><b>注意</b>${n.w}</p>`:''}<ul>${n.l.map(t=>`<li>${t}</li>`).join('')}</ul></section>`).join('')}</div></div></div>`;LGL.go(0,1)}};
 $('#nwb').onclick=()=>{SND.play('ok',.8);NWS.open()};
 $('.logo small').onclick=e=>{e.stopPropagation();SND.play('ok',.8);NWS.open()};
 title=(old=>()=>{old();$('.logo small').innerHTML=`<u>Ver ${NEWS[0].v}</u>　${BD} 更新`;NWS.mark()})(title);

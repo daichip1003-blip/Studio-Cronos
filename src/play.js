@@ -9,7 +9,7 @@ const PLAY=Object.assign(Object.create(RANK),{l:null,st:'',at:0,bz:0,again:0,up:
  sec(){return Math.min(this.max(),Object.values(store.d.pl||{}).reduce((s,v)=>s+v,0))|0},
  tick(){if(document.hidden||scr!='game'||!G||G.over||G.phase!='fight'||document.body.classList.contains('wat')||performance.now()-this.lt>2e4)return;const d=store.d,o=d.pl=d.pl||{},k=this.dv=this.dv||ONR.dev();o[k]=(o[k]||0)+1;if(o[k]%15==0)store.save()},
  tag:()=>PTAG,me(){const p=RANK.me();this.k=RANK.k;return p},mine(r){this.hi=r.p},
- rk(){const p=Math.max(this.sec(),this.hi);if(!ACC.a||p<60)return null;const c=store.d.lc;return{p,c:HERO.includes(c)?c:'k',i:1}},
+ rk(){const p=Math.max(this.sec(),this.hi);if(!ACC.a||p<60)return null;return{p,c:pfC(),i:1}},
  clean(l){const m=this.max()+900;return RANK.clean(l).filter(r=>r.p<=m)},
  reset(){this.hi=this.at=this.snt=0},
  // told to the others every five minutes of play, from the title
