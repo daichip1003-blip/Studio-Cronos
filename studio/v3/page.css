@@ -1,5 +1,5 @@
 /* the inner pages. top.css comes first */
-main>section{padding:clamp(56px,9vw,140px) var(--g)}#main>#end{padding:clamp(76px,12vw,190px) 0 0}
+main[class]>section{padding:clamp(56px,9vw,140px) var(--g)}main[class]>#end{padding:clamp(76px,12vw,190px) 0 0}
 .tall{height:100vh;height:100svh;padding:0!important}.tall picture,.tall picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tall:after{content:"";position:absolute;inset:0;background:linear-gradient(#0b080680,#0b080600 20% 45%,#0b0806)}.project-02 .tall img{object-position:58% 50%;filter:brightness(1.4)}
 .tall div{position:absolute;z-index:1;inset:auto var(--g) calc(7svh + env(safe-area-inset-bottom))}.tall h1{font:800 clamp(54px,16vw,190px)/1.2 var(--min);letter-spacing:-.03em}.project-02 .tall h1{font:400 clamp(56px,16vw,210px)/1.05 var(--lat);letter-spacing:-.01em;white-space:nowrap}
 .lead{font:600 clamp(29px,8vw,76px)/1.55 var(--min);letter-spacing:-.01em}.orekaku .lead{font:700 clamp(25px,6.6vw,68px)/1.5 "Zen Kaku Gothic New",sans-serif}.orekaku .state{color:var(--hot);margin-bottom:10px}.open .go{margin-top:28px}.plain{margin-top:26px;max-width:32em}
