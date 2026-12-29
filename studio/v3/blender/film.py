@@ -43,9 +43,11 @@ class Shot:
             ground(6000, .6, 40, 240); s.L, s.g = mark(17., 12.2); W = surface('wheat', wheat); tall_w = .62 if tall else 1.15
             if k == 3: e0 = (-15.5, -12.6); ax = .16; p1 = e0; free = .0; near, mid = 6, 16; X = lambda P: np.abs(P[:, 0] - e0[0] - (P[:, 1] - e0[1]) * ax)
             elif k == 2: e0 = (2.2, -47.); p1 = (1.0, -36.); free = .17; near, mid = 6.5, 20; X = lambda P: np.abs(P[:, 0] - np.interp(P[:, 1], [e0[1], p1[1]], [e0[0], p1[0]]))
-            else: e0 = (0., -61.); p1 = (0., -57.); free = .13; near, mid = 6, 22; X = lambda P: np.abs(P[:, 0])
+            else: e0 = (0., -61.); p1 = (0., -57.); free = .13 if tall else .36; near, mid = 6, 22; X = lambda P: np.abs(P[:, 0])
+            out = 22 if k == 3 and not tall else 0   # the wide picture sees further to the left: the rings go on there, but none right before the lens
+            on = lambda P, r: (np.hypot(P[:, 0], P[:, 1]) < r) | ((P[:, 0] < e0[0] - .55) & (np.hypot(P[:, 0] - e0[0], P[:, 1] - e0[1]) > 1.6))
             s.e0, s.p1 = e0, p1; d = lambda P: np.maximum(P[:, 1] - p1[1], 0); fr = lambda P: (P[:, 1] > e0[1] + .2) & (X(P) < (P[:, 1] - e0[1]) * tall_w * 1.05 + 1.2) & ((X(P) > free) | (P[:, 1] > p1[1] + 1.2)); r0 = max(1, -p1[1] - near - 3)
-            s.F = [Field(tufts(W, 9, 4, 2, 1), rows(max(2, -p1[1] - near), -e0[1] + 6, .34, .12 if k == 4 else .15, 1, lambda P: fr(P) & (d(P) < near))), Field(tufts(W, 6, 7, True, 2), rows(max(2, -p1[1] - mid), -p1[1] + 4, .46, .24, 2, lambda P: fr(P) & (d(P) >= near) & (d(P) < mid))), Field(tufts(W, 5, 12, False, 3, .3), rows(3, 170, .8, .5, 3, lambda P: fr(P) & (d(P) >= mid)), 7)]
+            s.F = [Field(tufts(W, 9, 4, 2, 1), rows(max(2, -p1[1] - near), -e0[1] + 6 + out, .34, .12 if k == 4 else .15, 1, lambda P: fr(P) & on(P, -e0[1] + 6) & (d(P) < near))), Field(tufts(W, 6, 7, True, 2), rows(max(2, -p1[1] - mid), -p1[1] + 4 + out, .46, .24, 2, lambda P: fr(P) & on(P, -p1[1] + 4) & (d(P) >= near) & (d(P) < mid))), Field(tufts(W, 5, 12, False, 3, .3), rows(3, 170, .8, .5, 3, lambda P: fr(P) & (d(P) >= mid)), 7)]
             print('tufts', [len(f.P) for f in s.F]); o_ = np.array((e0[0], p1[1] + 13, 2.6)); s.m = motes(320, (9, 14, 3), .006, 3, e=2.6, clear=((-15.5, -12.6, 1.06) - o_, (-14.6, -11.4, 4.6) - o_, 1.4) if k == 3 else None); s.m.location = (e0[0], p1[1] + 13, 2.6); s.cool = cool(.55 if k != 4 else .30)
             if k == 4: s.man = person(surface('cloth', cloth), (1.7 if tall else 2.6, -39, .3))
             if k == 3: light('AREA', 260, (-19, -11, 4.2), (-14, -3, 4), 2.5, (.55, .68, 1.)); s.a2 = light('AREA', 420, (-20, -10, 11), (-14, 0, 10), 4, (.55, .68, 1.))
@@ -71,7 +73,7 @@ class Shot:
         up = io(clamp(q / 1.5)); e = lerp(-.012, .163 if tall else .175, up)   # the sun climbs until it stands exactly behind the grain
         for f in s.F: f.pose(t * 1.2, .12, 1., 1.1)
         for i, o in enumerate(s.L): o.rotation_euler = (0, (1 - (1 - clamp((q + .3) / 1.5)) ** 4 - 1) * (.9 + i * .9), 0)
-        sun(0, e, lerp(.3, 11., up), mixc((1, .30, .12), (1, .60, .28), up), .02, lerp(.03, .34, up)); set_sky(**{**DUSK, 'low': mixc((.040, .014, .018), (.15, .055, .026), up), 'high': mixc((.006, .008, .020), (.013, .015, .036), up), 'glow': (1., lerp(.33, .44, up), .14), 'wide': lerp(.12, .30, up), 'near': lerp(.1, 4.2, up), 'drift': .3 + t * .03, 'haze': -.0006}, ember=lerp(1.3, .12, up))
+        sun(0, e, lerp(.3, 11., up), mixc((1, .30, .12), (1, .60, .28), up), .02 if tall else .09, lerp(.03, .34, up)); set_sky(**{**DUSK, 'low': mixc((.040, .014, .018), (.15, .055, .026), up), 'high': mixc((.006, .008, .020), (.013, .015, .036), up), 'glow': (1., lerp(.33, .44, up), .14), 'wide': lerp(.12, .30, up), 'near': lerp(.1, 4.2, up), 'drift': .3 + t * .03, 'haze': -.0006}, ember=lerp(1.3, .12, up))
         y = lerp(-61, -57, 1 - (1 - u) ** 3); return (0, y, 1.10), (0, 0, 1.10 + 57 * (.135 if tall else .165)), (.62 if tall else .335), 0, 3.4, 2.4
 def note(n, c, foc):
     """where the sun stands in the picture, for the shafts of light"""
