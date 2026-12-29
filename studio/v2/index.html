@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>Studio-Cronos</title>
+<meta name="claude:search" content="Studio-Cronosの公式サイトのトップ、作り直した版。巨大な時計の13秒の映像で始まり、縦書きの思想、対戦格闘ゲーム俺格、構想中の3Dホラー、指で回せる時計へ続く。黒い鉄、霧、赤い針。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="時間を忘れるゲームを。Studio-Cronosは、開いたらすぐ遊べるオリジナルゲームをつくるスタジオです。"><meta name="robots" content="noindex"><meta name="theme-color" content="#060707">
+<link rel="icon" href="../media/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Marcellus&family=Zen+Kaku+Gothic+New:wght@500;700&family=Zen+Old+Mincho:wght@500;900&display=swap">
+<link rel="stylesheet" href="top.css"></head>
+<body class="film-on">
+<a class="skip" href="#main">本文へ</a>
+<header><a class="brand" href="#film" aria-label="Studio-Cronos 先頭へ"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M38.6 14.6A18 18 0 1 0 38.6 33.4" fill="none" stroke="currentColor" stroke-width="5"/><path d="M31.6 18.9A9.2 9.2 0 1 0 31.6 29.1" fill="none" stroke="currentColor" stroke-width="1.6"/><path class="needle" d="M22.6 24 24 1.5 25.4 24 24 31Z" fill="#ff4a2b"/></svg><span>Studio-Cronos</span></a>
+<button id="menu" aria-expanded="false" aria-controls="sheet"><span>メニュー</span><i aria-hidden="true"></i></button></header>
+<nav id="sheet" aria-label="メニュー" inert><ul><li><a href="#orekaku"><b>俺格</b><span>いま遊べる、対戦格闘</span></a></li><li><a href="#project-02"><b>Project 02</b><span>構想中の、3Dホラー</span></a></li><li><a href="#touch"><b>時計</b><span>指で回す</span></a></li><li><a href="../about/index.html"><b>スタジオ</b><span>考えていること</span></a></li></ul><a class="btn play" href="../../index.html">俺格であそぶ</a></nav>
+
+<main id="main">
+<section id="film" aria-label="Studio-Cronosの映像">
+<picture><source media="(orientation:landscape)" srcset="media/end-wide.webp"><img id="still" src="media/end-tall.webp" alt="霧の水面にそびえる巨大な時の輪。中心に赤い針、足元に人がひとり" fetchpriority="high"></picture>
+<video id="movie" muted playsinline preload="none" aria-hidden="true"></video>
+<svg id="seal" viewBox="0 0 48 48" aria-hidden="true"><path pathLength="1" d="M38.6 14.6A18 18 0 1 0 38.6 33.4" stroke-width="5"/><path pathLength="1" d="M31.6 18.9A9.2 9.2 0 1 0 31.6 29.1" stroke-width="1.6"/></svg>
+<div class="lock"><h1 aria-label="Studio-Cronos"></h1><p>時間を忘れるゲームを。</p></div>
+<div class="ctl"><button id="again">映像を飛ばす</button><button id="snd" aria-pressed="false" hidden>音を出す</button><a href="#thought" aria-label="次へ進む"><i></i></a></div>
+</section>
+
+<section id="thought" data-p><div class="pin"><h2 aria-label="夢中のあいだ、時計は止まる。"><span aria-hidden="true">夢中のあいだ、</span><span aria-hidden="true">時計は止まる。</span></h2><i class="line" aria-hidden="true"></i><p>時計を見るのを忘れるほど夢中になれたら、そのゲームは成功だと考えています。</p></div></section>
+
+<section id="orekaku" data-p><div class="pin"><i class="slash" aria-hidden="true"></i>
+<img class="f b1" src="media/f-o.webp" alt="" loading="lazy"><img class="f b2" src="media/f-i.webp" alt="" loading="lazy"><img class="f a1" src="media/f-k.webp" alt="" loading="lazy"><img class="f a2" src="media/f-p.webp" alt="" loading="lazy">
+<h2><img src="../media/orekaku-logo.webp" width="900" height="445" alt="俺格" loading="lazy"></h2></div></section>
+<section id="fight"><div class="reel"><video muted loop playsinline preload="none" data-src="media/orekaku.mp4" aria-label="俺格の実際の対戦画面"></video></div>
+<div class="talk"><p class="big">ボタンは5つ。<br>21人の、本気のけんか。</p><div><p>スマホを横に持って、すぐ始まる対戦格闘。むずかしいコマンドはなく、読み合いだけが残る。</p><div class="go"><a class="btn hot" href="../../index.html">あそぶ</a><a class="btn thin" href="../games/orekaku/index.html">くわしく見る</a></div><p class="fine">無料。スマホの横画面向け。インストールはいらない。</p></div></div>
+<div class="cast" data-p aria-hidden="true"><div><img src="media/f-W.webp" alt="" loading="lazy"><img src="media/f-r.webp" alt="" loading="lazy"><img src="media/f-H.webp" alt="" loading="lazy"><img src="media/f-U.webp" alt="" loading="lazy"><img src="media/f-o.webp" alt="" loading="lazy"><img src="media/f-J.webp" alt="" loading="lazy"><img src="media/f-i.webp" alt="" loading="lazy"><img src="media/f-k.webp" alt="" loading="lazy"><img src="media/f-p.webp" alt="" loading="lazy"></div></div></section>
+
+<section id="project-02" data-p><div class="pin"><picture><source media="(orientation:landscape)" srcset="../media/corridor.webp"><img src="../media/corridor-tall.webp" alt="夜の学校の廊下。奥に明かりが一つ、その下に人影" loading="lazy"></picture><i class="dark" aria-hidden="true"></i>
+<div class="say"><p class="p1">誰もいないはずの廊下で、</p><p class="p2">いすが一つ、<br>こちらを向いている。</p></div>
+<div class="info"><h2>Project 02</h2><p><b>構想中の3Dホラー。</b>まだ遊べるものはなく、題名も公開日も決まっていません。絵は、Blenderでつくった構想用のイメージです。</p><a class="btn thin" href="../games/project-02/index.html">考えていること</a></div></div></section>
+
+<section id="touch"><picture><source media="(orientation:landscape)" srcset="media/touch-wide.webp"><img class="poster" src="media/touch-tall.webp" alt="霧の水面に立つ時の輪と赤い針" loading="lazy"></picture><canvas id="clock" aria-hidden="true"></canvas><div id="grab" tabindex="0" role="application" aria-label="時計の輪。左右の矢印キーで回り、Enterで元の時間に戻る"></div>
+<div class="words"><h2>時を、回す。</h2><p>輪を横になぞると、光も影も水面も、一日ごと動く。</p></div><button id="snd2" aria-pressed="false">音を出す</button></section>
+
+<section id="end"><p>また、<wbr>時間を忘れに。</p><div class="go"><a class="btn hot" href="../../index.html">俺格であそぶ</a><button class="btn thin" id="replay">映像をもう一度</button></div>
+<nav aria-label="ページ"><a href="../games/index.html">作品</a><a href="../games/orekaku/index.html">俺格</a><a href="../games/project-02/index.html">Project 02</a><a href="../about/index.html">スタジオ</a><a href="../next/index.html">時計の試作</a></nav>
+<div class="word" aria-hidden="true"><span>Studio-Cronos</span></div></section>
+</main><script src="top.js"></script></body></html>
