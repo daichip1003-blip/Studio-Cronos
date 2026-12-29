@@ -15,10 +15,15 @@ def person(mat, p, h=1.75):
         for i in range(S): k = (i + 1) % S; F.append((j * S + i, j * S + k, j * S + S + k, j * S + S + i))
     me = bpy.data.meshes.new('man'); me.from_pydata(V, [], F); me.polygons.foreach_set('use_smooth', [True] * len(F)); me.materials.append(mat); o = bpy.data.objects.new('man', me); bpy.context.collection.objects.link(o); o.location = p; return o
 def cloth(t): return t.new('BsdfPrincipled', Base_Color=(.018, .015, .014), Roughness=.9).outputs[0]
-def motes(n, box, r, seed, col=(1, .62, .25), e=3.):
+def motes(n, box, r, seed, col=(1, .62, .25), e=3., clear=None):
+    """dust in the light. clear=(from, to, reach): none so near the camera's way that it would become a white ball"""
     g = np.random.default_rng(seed); m = bpy.data.materials.new('mote'); m.use_nodes = True; t = T(m.node_tree); t.n.clear(); o = t.n.new('ShaderNodeOutputMaterial'); t.l.new(t.new('Emission', Color=col, Strength=e).outputs[0], o.inputs[0]); m.cycles.emission_sampling = 'NONE'
     bm = bmesh.new()
-    for i in range(n): bmesh.ops.create_icosphere(bm, subdivisions=2 if seed == 4 else 1, radius=r * g.uniform(.4, 1.3), matrix=__import__('mathutils').Matrix.Translation([g.uniform(-b, b) for b in box]))
+    for i in range(n):
+        q, p = r * g.uniform(.4, 1.3), np.array([g.uniform(-b, b) for b in box])
+        if clear: A, B = np.array(clear[0]), np.array(clear[1]); k = clamp((p - A) @ (B - A) / ((B - A) @ (B - A))); d = np.linalg.norm(p - A - (B - A) * k); print('mote', i, round(d, 2)) if d < clear[2] * 1.5 else 0
+        if clear and d < clear[2]: continue
+        bmesh.ops.create_icosphere(bm, subdivisions=2 if seed == 4 else 1, radius=q, matrix=__import__('mathutils').Matrix.Translation(p))
     return obj('motes', bm, m)
 DUSK = dict(low=(.15, .055, .024), high=(.012, .014, .030), glow=(1., .42, .13), shade=(.016, .012, .018), wide=.34, near=3.4, cloud=.95, haze=-.0008)
 def cool(e, az=2.6, el=.5):
@@ -41,7 +46,7 @@ class Shot:
             else: e0 = (0., -61.); p1 = (0., -57.); free = .13; near, mid = 6, 22; X = lambda P: np.abs(P[:, 0])
             s.e0, s.p1 = e0, p1; d = lambda P: np.maximum(P[:, 1] - p1[1], 0); fr = lambda P: (P[:, 1] > e0[1] + .2) & (X(P) < (P[:, 1] - e0[1]) * tall_w * 1.05 + 1.2) & ((X(P) > free) | (P[:, 1] > p1[1] + 1.2)); r0 = max(1, -p1[1] - near - 3)
             s.F = [Field(tufts(W, 9, 4, 2, 1), rows(max(2, -p1[1] - near), -e0[1] + 6, .34, .12 if k == 4 else .15, 1, lambda P: fr(P) & (d(P) < near))), Field(tufts(W, 6, 7, True, 2), rows(max(2, -p1[1] - mid), -p1[1] + 4, .46, .24, 2, lambda P: fr(P) & (d(P) >= near) & (d(P) < mid))), Field(tufts(W, 5, 12, False, 3, .3), rows(3, 170, .8, .5, 3, lambda P: fr(P) & (d(P) >= mid)), 7)]
-            print('tufts', [len(f.P) for f in s.F]); s.m = motes(320, (9, 14, 3), .006, 3, e=2.6); s.m.location = (e0[0], p1[1] + 13, 2.6); s.cool = cool(.55 if k != 4 else .30)
+            print('tufts', [len(f.P) for f in s.F]); o_ = np.array((e0[0], p1[1] + 13, 2.6)); s.m = motes(320, (9, 14, 3), .006, 3, e=2.6, clear=((-15.5, -12.6, 1.06) - o_, (-14.6, -11.4, 4.6) - o_, 1.4) if k == 3 else None); s.m.location = (e0[0], p1[1] + 13, 2.6); s.cool = cool(.55 if k != 4 else .30)
             if k == 4: s.man = person(surface('cloth', cloth), (1.7 if tall else 2.6, -39, .3))
             if k == 3: light('AREA', 260, (-19, -11, 4.2), (-14, -3, 4), 2.5, (.55, .68, 1.)); s.a2 = light('AREA', 420, (-20, -10, 11), (-14, 0, 10), 4, (.55, .68, 1.))
     def pose(s, t):
