@@ -7,7 +7,6 @@ $P $D/grade.py $Y/ done_$K/year $K $X
 $P - $K $M done_$K $L <<'E'
 import sys; from PIL import Image
 k, m, d, l = sys.argv[1:]; Image.open(f'{d}/{k}_{l}.jpg').save(f'{m}/end-{k}.webp', quality=74, method=6)
-for i in range(72): Image.open(f'{d}/year/{k}_{i:04d}.jpg').save(f'{m}/year/{k}-{i:02d}.webp', quality=56, method=6)
-Image.open(f'{d}/year/{k}_0009.jpg').save(f'{m}/year-{k}.webp', quality=66, method=6)
 E
+$P $D/join.py done_$K/year $K $M
 ls -la $M | grep $K; du -ch $M/year/$K-* | tail -1
