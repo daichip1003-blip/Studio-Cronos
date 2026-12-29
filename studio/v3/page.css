@@ -11,4 +11,4 @@ dl{margin-top:clamp(40px,6vw,84px)}dl div{display:grid;grid-template-columns:7.2
 @media(orientation:landscape){.ring>img{height:90svh;bottom:-4svh}.ring .l{right:55%}.ring .r{left:58%;height:84svh}.ring h1{width:min(46vw,104svh);bottom:9svh}}
 .shots{padding-inline:0!important;padding-block:0!important}.shots video{width:100%;aspect-ratio:16/9;object-fit:cover}.shots div{display:flex;gap:10px;margin-top:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.shots div img{flex:none;width:84vw;height:auto;scroll-snap-align:center}@media(min-width:820px){.shots div img{flex:1;width:0;min-width:0}}
 @media(prefers-reduced-motion:reduce){.ring *{animation:none}}
-.lead,.words h2,dd,#end p{text-wrap:balance;word-break:auto-phrase}#end .go{margin-top:0}
+.words h2,dd{text-wrap:balance;word-break:auto-phrase}.lead{word-break:keep-all}#end .go{margin-top:0}
