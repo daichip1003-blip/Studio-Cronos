@@ -11,19 +11,21 @@ def rays(a, sx, sy, reach=.62, n=5):
     for i in range(n):   # each pass doubles the length already gathered
         s = 0; m = 4
         for j in range(m):
-            f = step * j / m; x = np.clip(X + dx * f, 0, w - 1.01); y = np.clip(Y + dy * f, 0, h - 1.01); x0, y0 = x.astype(int), y.astype(int); s = s + out[y0, x0]
+            f = step * j / m; x = X + dx * f; y = Y + dy * f; into = np.clip(1 + np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / (.10 * w), 0, 1); x0, y0 = np.clip(x, 0, w - 1.01).astype(int), np.clip(y, 0, h - 1.01).astype(int); s = s + out[y0, x0] * into[..., None]   # nothing is known outside the frame
         out = s / m; step /= m
     return out
 def curve(x):
     """black stays black, light rolls off slowly"""
     a, b, c, d, e = 2.51, .03, 2.43, .59, .14; return np.clip(x * (a * x + b) / (x * (c * x + d) + e), 0, 1)
+smooth = lambda v: (lambda q: q * q * (3 - 2 * q))(min(max(v, 0), 1))
 SHOT = lambda t: sum(t >= c - 1e-6 for c in (1.75, 4., 6., 8.))
 def grade(src, dst, W, H, f, shot=None):
     a = np.maximum(OpenEXR.File(src).channels()['RGB' if 'RGB' in OpenEXR.File(src).channels() else 'RGBA'].pixels[..., :3].astype('f'), 0); a = np.minimum(np.nan_to_num(a), 40); t = f / 24; k = SHOT(t) if shot is None else shot; t = t if shot is None else 9; a = a * (.80 if shot == 3 else 1.0 if shot == 9 else (1.15, .80, .68, .66, .66)[k])
     s = json.load(open(src[:-4] + '.json'))['sun']; h, w = a.shape[:2]; hot = np.minimum(np.maximum(a - .55, 0), 5)
     g = soft(hot, w / 90) * .20 + soft(hot, w / 28) * .10 + soft(hot, w / 9) * .05
-    if k and s[2] > 0 and -.6 < s[0] < 1.6:
-        q = size(np.minimum(np.maximum(a - .30, 0), 1.6), w // 3, h // 3); r = soft(rays(soft(q, 3), s[0], 1 - s[1]), 5); g = g + np.maximum(size(r, w, h, Image.BICUBIC), 0) * (.24, .155, .085) * (.9 if k == 4 else .35 if k == 3 else .6)
+    if k and s[2] > 0 and -.9 < s[0] < 1.9:
+        near = smooth(min(s[0] + .9, 1.9 - s[0]) / .8)   # the shafts grow as the sun comes near, they never switch on
+        q = size(np.minimum(np.maximum(a - .30, 0), 1.6), w // 3, h // 3); r = soft(rays(soft(q, 3), s[0], 1 - s[1]), 5); g = g + np.maximum(size(r, w, h, Image.BICUBIC), 0) * np.array((.24, .155, .085)) * near * (.9 if k == 4 else .35 if k == 3 else .6)
     a = a + np.maximum(g, 0); a = size(a, W, H, Image.LANCZOS) if (w, h) != (W, H) else a; a = np.maximum(a, 0)
     L = a @ np.array((.25, .65, .10), 'f'); a = a * (np.array((1.02, 1., .97)) * np.clip(L * 3, 0, 1)[..., None] + np.array((.92, 1., 1.14)) * (1 - np.clip(L * 3, 0, 1)[..., None])); y, x = np.mgrid[0:H, 0:W].astype('f'); v = ((x / W - .5) ** 2 + ((y / H - .5) * .9) ** 2); a = a * (1 - .75 * v)[..., None]
     fade = min(1, t / .5) if t < .5 else 1; L = (a @ np.array((.25, .65, .10), 'f'))[..., None]; w = np.clip((L - .35) / 2.4, 0, 1) ** .8 * .72; a = a * (1 - w) + L * np.array((1.06, 1., .90)) * w; a = a * np.array((1.02, .97, 1.06)); a = curve(a * .82 * fade) ** (1 / 2.2); m = np.random.default_rng(f).normal(0, 1, (H // 2 + 1, W // 2 + 1)).astype('f'); m = np.asarray(Image.fromarray(m).resize((W, H), Image.BICUBIC)); m = m * (0 if shot == 3 else .7 if shot == 9 else 1); g = a.mean(-1, keepdims=True); a = np.clip(g + (a - g) * (1.10 if shot is not None else 1.), 0, 1); a = a + (m * .010 * (1 - .5 * a.mean(-1)))[..., None]
