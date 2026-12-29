@@ -1,5 +1,5 @@
 """Key visual: great rings of time turn around a hand that stands still.
-python chronos.py OUT wide|tall W H SPP FIRST LAST  -  frames 0..LOOP-1 make a loop without a seam (each ring moves on by whole teeth)."""
+python cronos.py OUT wide|tall W H SPP FIRST LAST  -  frames 0..LOOP-1 make a loop without a seam (each ring moves on by whole teeth)."""
 import sys, math, random, os
 sys.path.insert(0, os.path.dirname(__file__))
 from common import *

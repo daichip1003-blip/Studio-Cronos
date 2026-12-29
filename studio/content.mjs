@@ -1,10 +1,10 @@
 // Everything the site says. To add a game: put one more entry in `games`, its pictures in media/, and run `node build.mjs`.
 export const site = {
-  name: 'Studio Chronos',
+  name: 'Studio-Cronos',
   url: 'https://daichip1003-blip.github.io/Studio-Cronos/studio/', // where it will stand; change it together with the hosting
   hidden: true, // a prototype: search engines are asked to stay away. false when it goes live
   title: ['時間を忘れる', 'ゲームを。'],
-  lead: 'Studio Chronosは、開いたらすぐ遊べるオリジナルゲームをつくるスタジオです。',
+  lead: 'Studio-Cronosは、開いたらすぐ遊べるオリジナルゲームをつくるスタジオです。',
 };
 
 // status: 'live' can be played now / 'idea' is only being thought about (no play button, no date, says so everywhere)
@@ -39,7 +39,7 @@ export const games = [
 ];
 
 export const about = {
-  lead: 'chronosは、ギリシャ語で「時間」。時計を見るのを忘れるほど夢中になれたら、そのゲームは成功だと考えています。',
+  lead: '時計を見るのを忘れるほど夢中になれたら、そのゲームは成功だと考えています。',
   beliefs: [
     ['押したら、始まる', 'ダウンロードを待たせない。リンクを開いたその場所が、ゲームの入口になる。'],
     ['いつものスマホで動く', '高い機械を持っている人だけのものにしない。手元の一台でなめらかに動くまで軽くする。'],

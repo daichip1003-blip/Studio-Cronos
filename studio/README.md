@@ -1,4 +1,4 @@
-# Studio Chronos 公式サイト（試作）
+# Studio-Cronos 公式サイト（試作）
 
 静的なサイト。組み立てに必要なのはNode.jsだけで、追加のパッケージは使わない。
 
@@ -25,8 +25,8 @@ studio/
 ## 絵を作り直す
 ```
 pip install bpy==5.2.6        # Python 3.13
-python blender/chronos.py out wide 1920 1080 72 0 0    # 静止画
-python blender/chronos.py out wide 1152 648 20 0 23    # つなぎ目のない動画の24枚
+python blender/cronos.py out wide 1920 1080 72 0 0    # 静止画
+python blender/cronos.py out wide 1152 648 20 0 23    # つなぎ目のない動画の24枚
 python blender/corridor.py out 1600 900 48             # 廊下
 ```
 

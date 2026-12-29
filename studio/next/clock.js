@@ -1,4 +1,4 @@
-/* Studio Chronos - the clock you can turn. Plain WebGL2, no library.
+/* Studio-Cronos - the clock you can turn. Plain WebGL2, no library.
    One number runs everything: `th`, the angle of the great ring. The finger moves it, and light, shadow, fog, water, rings, cloak and sound follow.
    Only the red hand never moves. World: x right, y away from the viewer, z up, still water at z = 0. */
 'use strict';
