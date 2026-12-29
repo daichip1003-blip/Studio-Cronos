@@ -1,10 +1,10 @@
 """The opening film. python film.py OUT tall|wide HEIGHT SAMPLES FIRST LAST [STEP]   -   24 frames a second, 252 frames, each written as light (EXR), finished by grade.py; what is there already is skipped.
-0.0 a grain falls through the dark / 1.75 it grows while suns go round it: its shadow is the hand of a clock, the furrows its rings
-4.0 low over the ripe field / 6.5 from above: the shadow of the mark sweeps a year over the land / 8.0 the sun comes up behind the grain"""
+0.0 a grain falls through the dark / 1.75 it grows while suns go round it, its shadow is the hand of a clock / 4.0 between the ears, towards the mark
+6.0 up along the blade while a day runs over it / 8.0 the sun comes up behind the grain"""
 import sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from world import *
-CUT = [0, 1.75, 4.0, 6.5, 8.0, 10.5]
+CUT = [0, 1.75, 4.0, 6.0, 8.0, 10.5]
 io = lambda x: x * x * (3 - 2 * x)
 mixc = lambda a, b, t: tuple(lerp(p, q, t) for p, q in zip(a, b))
 def person(mat, p, h=1.75):
@@ -20,24 +20,30 @@ def motes(n, box, r, seed, col=(1, .62, .25), e=3.):
     bm = bmesh.new()
     for i in range(n): bmesh.ops.create_icosphere(bm, subdivisions=2 if seed == 4 else 1, radius=r * g.uniform(.4, 1.3), matrix=__import__('mathutils').Matrix.Translation([g.uniform(-b, b) for b in box]))
     return obj('motes', bm, m)
+DUSK = dict(low=(.15, .055, .024), high=(.012, .014, .030), glow=(1., .42, .13), shade=(.016, .012, .018), wide=.34, near=3.4, cloud=.95, haze=-.0008)
+def cool(e, az=2.6, el=.5):
+    """the blue of the sky on the side away from the sun"""
+    l = bpy.data.lights.new('cool', 'SUN'); l.energy, l.color, l.angle = e, (.50, .64, 1.), .6; o = bpy.data.objects.new('cool', l); bpy.context.collection.objects.link(o); d = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el))); o.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); return o
 WET = dict(low=(.0025, .003, .0045), high=(.001, .0015, .003), glow=(1., .5, .17), shade=(0, 0, 0), wide=.012, near=0., cloud=0., haze=-.0001)
 class Shot:
     def __init__(s, k, tall):
-        s.k, s.tall = k, tall; world(k in (2, 4)); s.c = camera((0, 0, 0), (0, 1, 0), 30); s.c.rotation_mode = 'QUATERNION'; sc = bpy.context.scene
+        s.k, s.tall = k, tall; world(k > 0); s.c = camera((0, 0, 0), (0, 1, 0), 30); s.c.rotation_mode = 'QUATERNION'; sc = bpy.context.scene
         if k == 0:
             s.g = corn('seed', surface('corn', corn_mat), 1., 220, 200, 260); s.m = motes(260, (1.6, 2.6, 5.), .0045, 4)
             light('AREA', 150, (1.3, 2.3, 1.5), (0, 0, 0), .55, (1, .56, .20)); light('AREA', 46, (-1.7, 1.5, -.2), (0, 0, 0), .45, (.42, .60, 1)); light('AREA', 13, (-1.9, -1.3, 1.9), (0, 0, 0), .5, (1, .78, .52))
         if k == 1:
-            ground(9, .30, 9, 1100, .062, None, 22); r = np.random.default_rng(5); p = Plant(); p.stalk(r, 0, 0, 1., True); me = p.mesh('one', surface('wheat', wheat)); s.g = bpy.data.objects.new('one', me); sc.collection.objects.link(s.g); s.m = motes(60, (1.6, 1.6, 1.2), .0035, 9)
-        if k in (2, 4):
-            ground(700, .6, 30, 240); s.R = 17.; s.L, s.g = mark(s.R, 12.2); W = surface('wheat', wheat); s.sweep = (-104, -70) if k == 2 else (-62, -56); w = (.62 if tall else 1.12)
-            y0, y1 = s.sweep; ex = (3.5, 1.) if k == 2 else (0, 0); X = lambda P: np.abs(P[:, 0] - np.interp(P[:, 1], [y0, y1 + 20], ex)); fr = lambda P: (P[:, 1] > y0 - .5) & (X(P) < np.maximum(P[:, 1] - y0, P[:, 1] * 0) * w + 2.5)
-            d = lambda P: np.maximum(np.where(P[:, 1] < y1, 0, P[:, 1] - y1), 0) if k == 2 else P[:, 1] - y0
-            nf, md = (10, 34) if k == 4 else (6, 40); a = lambda P: fr(P) & (d(P) < nf); b = lambda P: fr(P) & (d(P) >= nf) & (d(P) < md); c = lambda P: fr(P) & (d(P) >= md)
-            s.F = [Field(tufts(W, 5, 5, True, 1), rows(40, 120, .42, .19, 1, a)), Field(tufts(W, 5, 9, False, 2), rows(20, 125, .5, .27, 2, b)), Field(tufts(W, 4, 14, False, 3, .3), rows(3, 170, .9, .6, 3, c), 7)]
-            print('tufts', [len(f.P) for f in s.F]); s.man = person(surface('cloth', cloth), (1.7 if tall else 2.6, -46 if k == 2 else -39, .3)); s.m = motes(260, (16, 26, 4), .018, 3, e=2.2); s.m.location = (0, y1 + 24, 3)
-        if k == 3:
-            ground(420, 2.4, 100, 480, .5); s.L, s.g = mark(17., 14.); s.F = [Field(tufts(surface('wheat', wheat), 5, 26, False, 3, .9), np.concatenate([rows(7 + j * 2.4, 7.2 + j * 2.4, 9, .95, j + 1, None, .32) for j in range(40)]), 5)]; s.F[0].size *= 1.7
+            ground(900, .42, 6, 1100, .050, None, 22); M = surface('crumb', soil); r = np.random.default_rng(6); n = 60000; R = .02 + 6. * r.uniform(0, 1, n) ** 1.25; a = r.uniform(0, TAU, n); s.F = [Field(clods(M), np.stack([np.cos(a) * R, np.sin(a) * R, np.cos(R / .42 * TAU) * -.024 - .002], 1), 6)]
+            z = .0072 / r.uniform(.035, 1, n) ** .80 * (1 + R * .35); s.F[0].size = np.where(R < .10, np.minimum(z, .014), np.minimum(z, .085)); s.F[0].pose(0, .35, 1., 1.); s.me = bpy.data.meshes.new('one'); s.me.materials.append(surface('wheat', wheat)); s.g = bpy.data.objects.new('one', s.me); sc.collection.objects.link(s.g); s.m = motes(90, (.9, 1.2, .5), .0016, 4); s.m.location = (0, .2, .45); cool(.5)
+        if k in (2, 3, 4):
+            ground(6000, .6, 40, 240); s.L, s.g = mark(17., 12.2); W = surface('wheat', wheat); tall_w = .62 if tall else 1.15
+            if k == 3: e0 = (-15.5, -12.6); ax = .16; p1 = e0; free = .0; near, mid = 6, 16; X = lambda P: np.abs(P[:, 0] - e0[0] - (P[:, 1] - e0[1]) * ax)
+            elif k == 2: e0 = (2.2, -47.); p1 = (1.0, -36.); free = .17; near, mid = 6.5, 20; X = lambda P: np.abs(P[:, 0] - np.interp(P[:, 1], [e0[1], p1[1]], [e0[0], p1[0]]))
+            else: e0 = (0., -61.); p1 = (0., -57.); free = .13; near, mid = 6, 22; X = lambda P: np.abs(P[:, 0])
+            s.e0, s.p1 = e0, p1; d = lambda P: np.maximum(P[:, 1] - p1[1], 0); fr = lambda P: (P[:, 1] > e0[1] + .2) & (X(P) < (P[:, 1] - e0[1]) * tall_w * 1.05 + 1.2) & ((X(P) > free) | (P[:, 1] > p1[1] + 1.2)); r0 = max(1, -p1[1] - near - 3)
+            s.F = [Field(tufts(W, 9, 4, 2, 1), rows(max(2, -p1[1] - near), -e0[1] + 6, .34, .12 if k == 4 else .15, 1, lambda P: fr(P) & (d(P) < near))), Field(tufts(W, 6, 7, True, 2), rows(max(2, -p1[1] - mid), -p1[1] + 4, .46, .24, 2, lambda P: fr(P) & (d(P) >= near) & (d(P) < mid))), Field(tufts(W, 5, 12, False, 3, .3), rows(3, 170, .8, .5, 3, lambda P: fr(P) & (d(P) >= mid)), 7)]
+            print('tufts', [len(f.P) for f in s.F]); s.m = motes(320, (9, 14, 3), .006, 3, e=2.6); s.m.location = (e0[0], p1[1] + 13, 2.6); s.cool = cool(.55 if k != 4 else .30)
+            if k == 4: s.man = person(surface('cloth', cloth), (1.7 if tall else 2.6, -39, .3))
+            if k == 3: light('AREA', 260, (-19, -11, 4.2), (-14, -3, 4), 2.5, (.55, .68, 1.)); s.a2 = light('AREA', 420, (-20, -10, 11), (-14, 0, 10), 4, (.55, .68, 1.))
     def pose(s, t):
         """t = seconds into the film. gives eye, aim, half height of view, roll, distance in focus, opening"""
         k, u, q = s.k, clamp((t - CUT[s.k]) / (CUT[s.k + 1] - CUT[s.k])), t - CUT[s.k]; tall = s.tall
@@ -45,23 +51,23 @@ class Shot:
             s.g.rotation_euler = (.30 + u * .45, .42 - u * .75, -.75 + u * .95); s.g.location = (0, 0, lerp(.55, -.35, io(u)) - 2.6 * max(0, u - .86) ** 2 * 40); s.m.location = (0, 0, lerp(-1.5, 2.4, u)); set_sky(**WET, ember=smooth(0, .8, u) * .012, sunx=0, suny=1, sunz=0)
             return (lerp(.35, -.12, u), lerp(-3.4, -2.75, u), .1), (0, 0, 0), .40 if tall else .30, lerp(.25, .02, u), 2.85, .55
         if k == 1:
-            g = 1 - (1 - u) ** 2.2; s.g.scale = (1.9 - .3 * g,) * 2 + (max(g, .01),); s.g.location = (0, 0, -.05 + .05 * g); s.g.rotation_euler = (math.sin(q * 9) * .03 * (1 - u), 0, u * 1.2); a = -2.2 + u * TAU * 2.35; el = .56 + .10 * math.sin(a); day = .5 + .5 * math.sin(a * 1. + 1.)
-            sun(a, el, lerp(9., 13., day), mixc((1, .42, .16), (1, .80, .52), day), .012); set_sky(low=(.08, .058, .046), high=(.040, .052, .085), glow=(1, .5, .2), wide=.03, near=0., haze=-.002, fill=5., ripe=smooth(.35, .95, u), cloud=0.)
-            e = io(u); return (lerp(-.6, .15, e), lerp(-1.25, -2.4, e), lerp(1.0, 1.5, e)), (0, .05, lerp(.06, .42, e)), (.46 if tall else .33), lerp(.16, 0, e), 3.2, 4.
-        if k in (2, 4): s.man.rotation_euler = (0, 0, .2)
+            g = 1 - (1 - u) ** 1.7; p = Plant().grown(.04 + .96 * g * (.80 if tall else .66)); p.data(s.me); s.g.location = (0, 0, -.03); s.g.rotation_euler = (math.sin(q * 9) * .035 * (1 - u), math.sin(q * 6.1) * .03, .5 + u * .6); s.m.location = (0, .2, .45 + u * .05)
+            a = -.55 + u * TAU * 2.0; c = math.cos(a); el = .30 + .16 * (.5 - .5 * c); day = .5 + .5 * c   # behind the plant it is evening, behind us it is noon
+            sun(a, el, lerp(8., 5.5, day), mixc((1, .74, .50), (1, .56, .26), day), .012, el + .06); set_sky(low=mixc((.10, .075, .070), (.13, .052, .026), day), high=(.018, .022, .045), glow=(1, .44, .15), shade=(.02, .016, .022), wide=.26, near=2.4, haze=-.004, fill=2.4, ripe=smooth(.42, .95, u), cloud=.8, drift=u * 3.)
+            e = io(u); top = .015 + (.04 + .96 * g * (.80 if tall else .66)) ** 1.25; return (lerp(-.30, -.62, e), lerp(-.62, -1.50, e), lerp(.11, .30, e)), (lerp(.02, .04, e), 0, lerp(.055, top * .60, e)), (.44 if tall else .32), lerp(.10, -.01, e), math.hypot(lerp(.30, .62, e), lerp(.62, 1.50, e)), 1.6
         if k == 2:
-            for f in s.F: f.pose(t * 1.3, .17, 1., 1.25)
-            sun(.10, .125, 9., (1, .60, .28), .02, .34); set_sky(**{**GOLD, 'drift': t * .03, 'near': 4.}, ember=.5); y = lerp(*s.sweep, u * .72 + io(u) * .28)
-            return (lerp(3.5, 1., io(u)), y, lerp(1.10, 1.75, io(u))), (lerp(-1., 0, u), 0, lerp(7.5, 11.5, io(u))), (.60 if tall else .36), lerp(-.07, .015, io(u)), 9, 3.2
+            for f in s.F: f.pose(t * 1.4, .15, 1., 1.2)
+            sun(.16, .10, 11., (1, .57, .24), .02, .30); set_sky(**{**DUSK, 'drift': .4 + t * .03}, ember=.12); e = lerp(u, io(u), .45); y = lerp(s.e0[1], s.p1[1], e); x = lerp(s.e0[0], s.p1[0], e)
+            return (x, y, lerp(.94, 1.12, io(u)) + math.sin(t * 7) * .006), (lerp(-1.6, -.6, io(u)), 0, lerp(7.5, 13.6, io(u))), (.52 if tall else .37), lerp(-.06, .02, io(u)), 2.6, 1.8
         if k == 3:
-            r = 7 + 96 * smooth(.42, 1.02, u); P = np.hypot(s.F[0].P[:, 0], s.F[0].P[:, 1]); s.F[0].pose(t * 1.5, .10, .35 + .65 * smooth(0, .35, u), 1., np.where(P < r - 6, np.where(P < 7, 1, .16), 1.) if u > .42 else None); a = -1.9 + u * 3.4
-            sun(a, .40, 9., mixc((1, .72, .46), (1, .56, .26), u), .01); set_sky(low=(.12, .065, .032), high=(.03, .038, .06), glow=(1, .5, .2), wide=.10, near=0., haze=-.0006, ripe=smooth(.05, .42, u), cloud=0., ember=1.)
-            e = io(u); return (lerp(-26, 6, u), lerp(-92, -80, e), lerp(118, 104, e)), (0, lerp(4, 0, u), 2), (.62 if tall else .42), lerp(.22, -.05, e), 140, 0
-        up = io(clamp(q / 1.5)); e = lerp(-.012, .150, up)   # the sun climbs until it stands exactly behind the grain
-        for f in s.F: f.pose(t * 1.1, .11, 1., 1.)
+            for f in s.F: f.pose(2.2 + q * 2.2, .12, 1., 1.1)
+            e = io(u) * .75 + u * .25; az = lerp(-.62, .30, e); sun(az, lerp(.10, .17, math.sin(math.pi * u)), 10.5, mixc((1, .60, .30), (1, .52, .20), u), .02, lerp(.26, .42, math.sin(math.pi * u))); set_sky(**{**DUSK, 'drift': .8 + q * .55, 'boil': .6 + q * .12}, ember=.15)
+            s.a2.data.energy = 700 * e; return (lerp(-15.5, -14.6, e), lerp(-12.6, -11.4, e), lerp(1.06, 4.6, e)), (lerp(-13.2, -11.6, e), 0, lerp(3.7, 11.2, e)), (.50 if tall else .37), lerp(.05, -.05, e), lerp(1.8, 9.5, smooth(.25, .8, u)), 2.4
+        up = io(clamp(q / 1.5)); e = lerp(-.012, .163 if tall else .175, up)   # the sun climbs until it stands exactly behind the grain
+        for f in s.F: f.pose(t * 1.2, .12, 1., 1.1)
         for i, o in enumerate(s.L): o.rotation_euler = (0, (1 - (1 - clamp((q + .3) / 1.5)) ** 4 - 1) * (.9 + i * .9), 0)
-        sun(0, e, lerp(.4, 12., up), mixc((1, .30, .12), (1, .62, .30), up), .02, lerp(.03, .36, up)); set_sky(low=mixc((.050, .016, .016), (.17, .062, .020), up), high=mixc((.005, .007, .017), (.010, .015, .030), up), glow=(1., lerp(.33, .46, up), .13), shade=(.013, .011, .017), wide=lerp(.16, .42, up), near=lerp(.1, 5., up), cloud=.95, haze=-.0007, drift=.3 + t * .02, ember=lerp(1.4, .5, up))
-        y = lerp(-62, -56, 1 - (1 - u) ** 3); return (0, y, 1.32), (0, 0, 1.32 + 56 * (.12 if tall else .165)), (.62 if tall else .335), 0, 8, 3.2
+        sun(0, e, lerp(.3, 11., up), mixc((1, .30, .12), (1, .60, .28), up), .02, lerp(.03, .34, up)); set_sky(**{**DUSK, 'low': mixc((.040, .014, .018), (.15, .055, .026), up), 'high': mixc((.006, .008, .020), (.013, .015, .036), up), 'glow': (1., lerp(.33, .44, up), .14), 'wide': lerp(.12, .30, up), 'near': lerp(.1, 4.2, up), 'drift': .3 + t * .03, 'haze': -.0006}, ember=lerp(1.3, .12, up))
+        y = lerp(-61, -57, 1 - (1 - u) ** 3); return (0, y, 1.10), (0, 0, 1.10 + 57 * (.135 if tall else .165)), (.62 if tall else .335), 0, 3.4, 2.4
 def note(n, c, foc):
     """where the sun stands in the picture, for the shafts of light"""
     from bpy_extras.object_utils import world_to_camera_view as W2; import json
@@ -74,7 +80,7 @@ def film(out, kind, H, spp, a, b, step=1, W=None):
         if os.path.exists(n): continue
         t = f / 24; k = min(4, sum(t >= c - 1e-6 for c in CUT) - 1); t0 = time.time()
         if k != k0:
-            SKY.clear(); sc = reset('CYCLES', W, H, spp); cy = sc.cycles; cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 3, 1, 2, 2; cy.adaptive_threshold = .04; sc.view_settings.look = 'AgX - High Contrast'; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .24 if k == 2 else .45; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '16'; sc.render.image_settings.exr_codec = 'DWAA'; cur = Shot(k, tall); k0 = k
+            SKY.clear(); sc = reset('CYCLES', W, H, spp); cy = sc.cycles; cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces, cy.transmission_bounces = 3, 1, 2, 2; cy.adaptive_threshold = .04; sc.view_settings.look = 'AgX - High Contrast'; sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .40; sc.render.image_settings.file_format = 'OPEN_EXR'; sc.render.image_settings.color_depth = '16'; sc.render.image_settings.exr_codec = 'DWAA'; cur = Shot(k, tall); k0 = k
         sc.cycles.seed = f; c = cur.c; c.animation_data_clear()
         for j in (-1, 1, 0):   # the camera's own way through this frame, for the blur
             eye, aim, tv, roll, foc, ap = cur.pose(min(max(t + j / 24, CUT[k]), CUT[k + 1])); look(c, eye, aim, roll); c.keyframe_insert('location', frame=10 + j); c.keyframe_insert('rotation_quaternion', frame=10 + j)

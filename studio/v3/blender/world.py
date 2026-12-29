@@ -87,17 +87,19 @@ def surface(name, make, clear=1.):
     o = t.n.new('ShaderNodeOutputMaterial'); t.l.new(mx.outputs[0], o.inputs[0]); m.cycles.emission_sampling = 'NONE'; return m
 
 # ---------- the mark. one sickle: outer circle 1, inner circle a little to the right, both tips meet at 37 degrees
-def sickle(s=1., t=.26, open_=.8, n=120):
+def sickle(s=1., t=.26, open_=.8, n=420):
     d = (1 - (1 - t) ** 2) / (2 * (open_ + 1 - t)); r = 1 - t + d; a = math.acos(open_)
     out = [(math.cos(q) * s, math.sin(q) * s) for q in np.linspace(a, TAU - a, n)]; b = math.atan2(math.sin(a), open_ - d)
     return out, [((math.cos(q) * r + d) * s, math.sin(q) * r * s) for q in np.linspace(b, TAU - b, n)]
 RINGS = ((1., .26), (.665, .25), (.40, .25))
 def iron(t):
-    co = t.n.new('ShaderNodeTexCoord').outputs['Object']; n = t.noise(co, .35, 10, .62); f = t.noise(co, 5., 6, .6); r = t.vec('LENGTH', t.vec('MULTIPLY', co, (1, 0, 1)))
-    lines = t.math('POWER', t.math('ABSOLUTE', t.math('SINE', t.math('MULTIPLY', r, 7.2))), 12.)   # rings of growth, cut into the blade
-    b = t.n.new('ShaderNodeBump'); t.put(b.inputs['Strength'], .55); t.put(b.inputs['Distance'], .12); t.put(b.inputs['Height'], t.math('SUBTRACT', t.math('ADD', t.math('MULTIPLY', n, 1.), t.math('MULTIPLY', f, .25)), t.math('MULTIPLY', lines, .7)))
-    col = t.mix(t.ramp(n, .42, .62), (.020, .017, .016), (.085, .060, .040)); col = t.mix(lines, col, (.62, .36, .10))
-    p = t.new('BsdfPrincipled', Base_Color=col, Metallic=.92, Roughness=t.ramp(n, .3, .7, .30, .62)); t.l.new(b.outputs[0], p.inputs['Normal']); return p.outputs[0]
+    """forged: beaten all over, worn along the edges, with thin rings of gold let into it that time has half eaten"""
+    co = t.n.new('ShaderNodeTexCoord').outputs['Object']; n = t.noise(co, .35, 10, .62); f = t.noise(co, 5., 6, .6); m = t.noise(co, 2.1, 3, .45); scr = t.noise(t.vec('MULTIPLY', co, (1, 1, .06)), 34., 5, .7, .3); r = t.vec('LENGTH', t.vec('MULTIPLY', co, (1, 0, 1)))
+    vo = t.n.new('ShaderNodeTexVoronoi'); vo.feature = 'SMOOTH_F1'; t.put(vo.inputs['Vector'], co); t.put(vo.inputs['Scale'], 3.4); t.put(vo.inputs['Smoothness'], .8); beat = vo.outputs['Distance']
+    w = t.math('ABSOLUTE', t.math('SINE', t.math('ADD', t.math('MULTIPLY', r, 7.2), t.math('MULTIPLY', m, .35)))); lines = t.math('POWER', w, 26.); worn = t.ramp(t.math('ADD', t.math('MULTIPLY', f, .6), t.math('MULTIPLY', n, .5)), .44, .60); gold = t.math('MULTIPLY', lines, worn)
+    b = t.n.new('ShaderNodeBump'); t.put(b.inputs['Strength'], .60); t.put(b.inputs['Distance'], .10); t.put(b.inputs['Height'], t.math('SUBTRACT', t.math('ADD', t.math('ADD', t.math('MULTIPLY', n, .9), t.math('MULTIPLY', f, .30)), t.math('ADD', t.math('MULTIPLY', beat, .50), t.math('MULTIPLY', scr, .12))), t.math('MULTIPLY', lines, .75)))
+    col = t.mix(t.ramp(n, .42, .62), (.022, .019, .018), (.10, .068, .042)); col = t.mix(t.math('MULTIPLY', t.ramp(scr, .60, .74), .5), col, (.26, .21, .17)); col = t.mix(gold, col, (.78, .46, .13))
+    p = t.new('BsdfPrincipled', Base_Color=col, Metallic=.94, Roughness=t.mix(gold, t.math('ADD', t.ramp(f, .3, .7, .27, .52), t.math('MULTIPLY', scr, .12)), (.24, .24, .24))); t.l.new(b.outputs[0], p.inputs['Normal']); return p.outputs[0]
 def grain_mat(t):
     co = t.n.new('ShaderNodeTexCoord').outputs['Object']; n = t.noise(t.vec('MULTIPLY', co, (6, 6, 1)), 3., 6)
     p = t.new('BsdfPrincipled', Base_Color=t.mix(n, (.42, .19, .045), (.86, .50, .16)), Roughness=.42); p.inputs['Subsurface Weight'].default_value = .35; p.inputs['Subsurface Radius'].default_value = (.5, .22, .06); p.inputs['Subsurface Scale'].default_value = .25
@@ -149,8 +151,9 @@ def mark(R, z, mat=None, gmat=None):
 def wheat(t):
     """light goes through it: that is what makes a field glow against the sun"""
     a = t.n.new('ShaderNodeAttribute'); a.attribute_name = 'tone'; oi = t.n.new('ShaderNodeObjectInfo').outputs['Random']; g = val(t, 'ripe', 1.); h = a.outputs['Fac']
-    gold = t.mix(h, (.36, .23, .07), (.92, .66, .27)); green = t.mix(h, (.045, .15, .018), (.20, .42, .065)); c = t.mix(g, green, gold); c = t.mix(t.math('MULTIPLY', oi, .45), c, t.mix(g, (.10, .19, .03), (.66, .40, .12)))
-    d = t.new('BsdfPrincipled', Base_Color=c, Roughness=.48); tr = t.new('BsdfTranslucent', Color=c); m = t.n.new('ShaderNodeMixShader'); t.put(m.inputs[0], .52); t.l.new(d.outputs[0], m.inputs[1]); t.l.new(tr.outputs[0], m.inputs[2]); return m.outputs[0]
+    gold = t.mix(h, (.36, .23, .07), (.92, .66, .27)); green = t.mix(h, (.055, .145, .020), (.28, .46, .085)); c = t.mix(g, green, gold); c = t.mix(t.math('MULTIPLY', oi, .45), c, t.mix(g, (.10, .19, .03), (.66, .40, .12)))
+    co = t.n.new('ShaderNodeTexCoord').outputs['Object']; nn = t.noise(t.vec('MULTIPLY', co, (1, 1, .22)), 900., 4, .6); c = t.mix(t.ramp(nn, .35, .65, .42, 0.), c, (.10, .045, .012)); bb = t.n.new('ShaderNodeBump'); t.put(bb.inputs['Strength'], .5); t.put(bb.inputs['Distance'], .0008); t.put(bb.inputs['Height'], nn)
+    d = t.new('BsdfPrincipled', Base_Color=c, Roughness=.55); d.inputs['Specular IOR Level'].default_value = .22; t.l.new(bb.outputs[0], d.inputs['Normal']); tr = t.new('BsdfTranslucent', Color=c); m = t.n.new('ShaderNodeMixShader'); t.put(m.inputs[0], .52); t.l.new(d.outputs[0], m.inputs[1]); t.l.new(tr.outputs[0], m.inputs[2]); return m.outputs[0]
 class Plant:
     def __init__(s): s.V, s.F, s.C = [], [], []
     def tube(s, P, R, tone, k=3):
@@ -165,7 +168,7 @@ class Plant:
         for i in range(n + 1): u = i / n; q = np.array(p) + d * L * u * (1 - .15 * u) + np.array((0, 0, up * L * (u - 1.35 * u * u))); ww = w * math.sin(math.pi * min(1, .18 + u * .82)); s.V += [tuple(q - e * ww), tuple(q + e * ww)]; s.C += [tone, tone]
         s.F += [(b + i * 2, b + i * 2 + 1, b + i * 2 + 3, b + i * 2 + 2) for i in range(n)]
     def kernel(s, p, d, L, r, fine):
-        k, rows = (7, 5) if fine else (4, 2); P = [np.array(p) + np.array(d) * L * j / rows for j in range(rows + 1)]; s.tube([tuple(q) for q in P], [max(.02, math.sin(math.pi * (j / rows * .9 + .06))) * r for j in range(rows + 1)], (.75, 1.), k)
+        k, rows = ((11, 9) if fine == 2 else (7, 5)) if fine else (4, 2); P = [np.array(p) + np.array(d) * L * j / rows for j in range(rows + 1)]; s.tube([tuple(q) for q in P], [max(.02, math.sin(math.pi * (j / rows * .9 + .06))) * r for j in range(rows + 1)], (.75, 1.), k)
     def stalk(s, rnd, x, y, h, fine):
         a = rnd.uniform(0, TAU); lean = rnd.uniform(.02, .10) * h; P = [(x + math.cos(a) * lean * u * u, y + math.sin(a) * lean * u * u, h * u) for u in np.linspace(0, 1, 5)]; s.tube(P, [.0032, .003, .0027, .0023, .002], (.1, .8), 6 if fine else 3)
         s.leaf(P[1], rnd.uniform(0, TAU), .20, .0055, .7)
@@ -174,6 +177,23 @@ class Plant:
         for i in range(N * 2):
             u = i / (N * 2); q = 1 if i % 2 else -1; c = top + d * L * u; w = 1 - .45 * abs(u - .35); dd = d + sd * q * .48 + fr * (.22 if i % 4 < 2 else -.22); dd /= np.linalg.norm(dd); s.kernel(c, dd, .024 * w * (1 if fine else 1.3), .0078 * w * (1 if fine else 1.2), fine)
             if fine or i % 2 == 0: e = c + dd * .019; f = d * 1.0 + sd * q * .30 + fr * rnd.uniform(-.16, .16); s.tube([tuple(e), tuple(e + f * .07), tuple(e + f * .15 + d * .015)], [.0009, .0007, .0002], (.9, 1.), 3)
+    def grown(s, g, seed=5):
+        """one plant at the age g, 0..1: first a spear, then leaf after leaf unrolls, at last the ear"""
+        q = np.random.default_rng(seed); h = .015 + 1.0 * g ** 1.25; lean = .10 * g; f = lambda u: np.array((lean * u * u + .012 * math.sin(u * 5) * g, .03 * math.sin(u * 3.1) * g, h * u)); s.tube([tuple(f(u)) for u in np.linspace(0, 1, 14)], [lerp(.0052, .0024, u) * (.55 + .45 * g) for u in np.linspace(0, 1, 14)], (.05, .75), 12)
+        for i, (born, at, a, L) in enumerate(((.0, .10, 2.6, .20), (.05, .20, -.5, .26), (.13, .34, 2.9, .30), (.24, .50, .1, .28), (.38, .66, 3.4, .22), (.5, .80, -.9, .15))):
+            k = smooth(born, born + .34, g)
+            if k <= 0: continue
+            p = f(at); b = len(s.V); d = np.array((math.cos(a), math.sin(a), 0)); e = np.array((-d[1], d[0], 0)); n = 16; ang = lerp(1.45, .85, k); x, z = 0., 0.
+            for m in range(n + 1):
+                v = m / n; c = p + d * x + np.array((0, 0, z)); w = .0085 * (.45 + .55 * k) * min(1, (v + .05) * 5) ** .6 * (1 - v ** 2.4) ** .8 + .0002; tw = v * 1.1 * k; ee = e * math.cos(tw) + np.array((0, 0, 1)) * math.sin(tw); up = np.cross(d, ee) * w * .35; s.V += [tuple(c - ee * w + up), tuple(c), tuple(c + ee * w + up)]; s.C += [.55, .25, .55]; th = ang - v * v * 2.5 * k; x += math.cos(th) * L * k / n; z += math.sin(th) * L * k / n
+            s.F += [(b + m * 3 + i_, b + m * 3 + i_ + 1, b + m * 3 + 4 + i_, b + m * 3 + 3 + i_) for m in range(n) for i_ in (0, 1)]
+        k = smooth(.52, .86, g)
+        if k > 0:
+            top = f(1.); d = f(1.) - f(.93); d /= np.linalg.norm(d); sd = np.cross(d, (0, 1, 0)); sd /= np.linalg.norm(sd); fr = np.cross(d, sd); L = .13 * k; N = 13
+            for i in range(N * 2):
+                u = i / (N * 2); qn = 1 if i % 2 else -1; c = top + d * L * u; w = (1 - .45 * abs(u - .35)) * k; dd = d + sd * qn * .50 + fr * (.24 if i % 4 < 2 else -.24); dd /= np.linalg.norm(dd); s.kernel(c, dd, .023 * w, .0068 * w, 2); e = c + dd * .018 * k; fw = d + sd * qn * .30 + fr * q.uniform(-.16, .16); s.tube([tuple(e), tuple(e + fw * .07 * k), tuple(e + fw * .14 * k)], [.0007, .0005, .0001], (.9, 1.), 4)
+        return s
+    def data(s, me): me.clear_geometry(); me.from_pydata(s.V, [], s.F); a = me.attributes.get('tone') or me.attributes.new('tone', 'FLOAT', 'POINT'); a.data.foreach_set('value', s.C); me.polygons.foreach_set('use_smooth', [True] * len(s.F)); me.update()
     def mesh(s, name, mat):
         me = bpy.data.meshes.new(name); me.from_pydata(s.V, [], s.F); a = me.attributes.new('tone', 'FLOAT', 'POINT'); a.data.foreach_set('value', s.C); me.polygons.foreach_set('use_smooth', [True] * len(s.F)); me.materials.append(mat); return me
 def tufts(mat, n=5, stalks=9, fine=False, seed=1, spread=.11):
@@ -197,6 +217,14 @@ class Field:
         Q = np.stack([P - U * k - W * k, P + U * k - W * k, P + U * k + W * k, P - U * k + W * k], 1)
         for i, me in s.sets: me.vertices.foreach_set('co', Q[i].astype('f').ravel()); me.update()
 
+def clods(mat, n=7):
+    """crumbs of earth"""
+    from mathutils import noise as mn; L = []
+    for k in range(n):
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=.5); r = np.random.default_rng(70 + k); q = r.uniform(.6, 1.1, 3); o = Vector(r.uniform(0, 50, 3))
+        for v in bm.verts: p = v.co.copy(); d = .62 + .42 * mn.fractal(p * 2.2 + o, 1., 2., 3) + .16 * mn.fractal(p * 7 + o, .8, 2., 4); v.co = Vector((p.x * q[0], p.y * q[1], p.z * q[2] * .8)) * d
+        me = bpy.data.meshes.new('clod%d' % k); bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.materials.append(mat); L.append(me)
+    return L
 # ---------- the ground: ploughed in rings
 def soil(t):
     p = t.n.new('ShaderNodeNewGeometry').outputs['Position']; n = t.noise(p, 1.7, 8, .65); f = t.noise(p, 22., 8, .7); c = t.mix(n, (.012, .009, .0075), (.058, .042, .032))
