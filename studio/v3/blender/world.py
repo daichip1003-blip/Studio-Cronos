@@ -169,14 +169,40 @@ class Plant:
         s.F += [(b + i * 2, b + i * 2 + 1, b + i * 2 + 3, b + i * 2 + 2) for i in range(n)]
     def kernel(s, p, d, L, r, fine):
         k, rows = ((11, 9) if fine == 2 else (7, 5)) if fine else (4, 2); P = [np.array(p) + np.array(d) * L * j / rows for j in range(rows + 1)]; s.tube([tuple(q) for q in P], [max(.02, math.sin(math.pi * (j / rows * .9 + .06))) * r for j in range(rows + 1)], (.75, 1.), k)
-    def stalk(s, rnd, x, y, h, fine):
-        a = rnd.uniform(0, TAU); lean = rnd.uniform(.02, .10) * h; P = [(x + math.cos(a) * lean * u * u, y + math.sin(a) * lean * u * u, h * u) for u in np.linspace(0, 1, 5)]; s.tube(P, [.0032, .003, .0027, .0023, .002], (.1, .8), 6 if fine else 3)
-        s.leaf(P[1], rnd.uniform(0, TAU), .20, .0055, .7)
-        if rnd.random() < .45: s.leaf(P[2], rnd.uniform(0, TAU), .17, .005, .5)
-        top = np.array(P[-1]); d = np.array((math.cos(a) * .32, math.sin(a) * .32, 1)); d /= np.linalg.norm(d); sd = np.cross(d, (math.sin(a), -math.cos(a), .0)); sd /= np.linalg.norm(sd); fr = np.cross(d, sd); L = rnd.uniform(.12, .155); N = 11 if fine else 7
-        for i in range(N * 2):
-            u = i / (N * 2); q = 1 if i % 2 else -1; c = top + d * L * u; w = 1 - .45 * abs(u - .35); dd = d + sd * q * .48 + fr * (.22 if i % 4 < 2 else -.22); dd /= np.linalg.norm(dd); s.kernel(c, dd, .024 * w * (1 if fine else 1.3), .0078 * w * (1 if fine else 1.2), fine)
-            if fine or i % 2 == 0: e = c + dd * .019; f = d * 1.0 + sd * q * .30 + fr * rnd.uniform(-.16, .16); s.tube([tuple(e), tuple(e + f * .07), tuple(e + f * .15 + d * .015)], [.0009, .0007, .0002], (.9, 1.), 3)
+    def skin(s, P, U, W, A, B, T_):
+        """a closed skin round the path P: each ring lies at A along U and B along W"""
+        n, k = A.shape; b = len(s.V); s.V += (P[:, None] + U[:, None] * A[..., None] + W[:, None] * B[..., None]).reshape(-1, 3).tolist(); s.C += np.clip(np.broadcast_to(T_, (n, k)), 0, 1).ravel().tolist(); I = np.arange(n * k).reshape(n, k) + b; N = np.roll(I, -1, 1); s.F += np.stack([I[:-1], N[:-1], N[1:], I[1:]], -1).reshape(-1, 4).tolist()
+    def husk(s, p, d, t, o, L, w, tone, fine, awn, q):
+        """one husk: a keeled boat that leaves the ear, closes back towards it and runs out into its bristle"""
+        n, k = {2: (12, 18), 1: (8, 9), 0: (5, 5)}[fine]; v = np.linspace(0, 1, n); D = d * (1 - .62 * v[:, None] ** 1.3) + t * (.62 * v[:, None] ** 1.3) + o * (.16 * (1 - 2.1 * v[:, None])); D /= np.linalg.norm(D, axis=1, keepdims=True); P = p + np.concatenate([[(0, 0, 0)], np.cumsum(D[1:] * L / (n - 1), 0)]); X = np.cross(D, o); X /= np.linalg.norm(X, axis=1, keepdims=True); O = np.cross(X, D); a = np.arange(k) / k * TAU
+        r = (v + .03) ** .42 * np.clip(1 - v ** 1.9, 0, 1) ** .80 * 1.22 + .035; c, z = np.cos(a), np.sin(a); rib = 1 + (.035 * np.cos(a * 9) if fine == 2 else 0) + q.normal(0, .012, (n, k)); keel = 1 + .20 * np.exp(-((a - math.pi / 2) / .26) ** 2)
+        s.skin(P, X, O, w * r[:, None] * c * rib, w * r[:, None] * np.where(z > 0, z * .84 * keel, z * .42) * rib, tone + (.05 + .34 * v ** 1.4)[:, None] - .24 * np.exp(-v / .10)[:, None] + .10 * np.abs(c) ** 3)
+        if awn > 0:   # the bristle: it starts where the husk points, then goes its own way
+            m = {2: 12, 1: 7, 0: 4}[fine]; e = D[-1] + q.normal(0, .055, 3); turn = q.normal(0, .20, 3) + o * q.uniform(.02, .30); g = np.linspace(0, 1, m); E = e + turn * g[:, None] ** 1.3 + np.array((0, 0, -.10)) * g[:, None] ** 2; E /= np.linalg.norm(E, axis=1, keepdims=True); Q = P[-1] - D[-1] * L * .05 + np.concatenate([[(0, 0, 0)], np.cumsum(E[1:] * awn / (m - 1), 0)]); X = np.cross(E, (.31, .87, .38)); X /= np.linalg.norm(X, axis=1, keepdims=True); O = np.cross(X, E); a = np.arange(3) / 3 * TAU; r = (.00040 if fine else .00055) * (1 - g ** 1.5 * .88); s.skin(Q, X, O, r[:, None] * np.cos(a), r[:, None] * np.sin(a), tone + .22 + .12 * g[:, None])
+    def ear(s, q, top, d, bow, k, fine, L=.108, N=21):
+        """husks in two rows along a bending spine, three flowers and two glumes to a spikelet. no two sit alike. bow: how far it nods"""
+        n = 40; g = np.linspace(0, 1, n); z = np.array((0, 0, 1.)); h = d * (1, 1, 0); h = h / np.linalg.norm(h) if np.linalg.norm(h) > .02 else np.array((1., 0, 0)); a0 = math.atan2(np.linalg.norm(d * (1, 1, 0)), d[2]); a = a0 + bow * g ** 1.2; Dn = h * np.sin(a)[:, None] + z * np.cos(a)[:, None]; L = L * k; A = top + np.concatenate([[(0, 0, 0)], np.cumsum(Dn[1:] * L / (n - 1), 0)]); side = np.cross(h, z); r0 = q.uniform(0, TAU); full = q.uniform(.90, 1.10); hue = q.normal(0, .07)
+        X = side * math.cos(r0) + np.cross(Dn, side) * math.sin(r0); O = np.cross(Dn, X); c = np.arange(6) / 6 * TAU; s.skin(A, X, O, .0011 * k * np.cos(c)[None] * np.ones((n, 1)), .0011 * k * np.sin(c)[None] * np.ones((n, 1)), .3)
+        for i in range(N + 1):
+            u = min(i / N + q.normal(0, .006), 1); last = i == N; m = int(clamp(u) * (n - 1)); p, t, x, o = A[m], Dn[m], X[m], O[m]; e = 1 if i % 2 else -1; w = k * full * (.62 + .38 * smooth(0, .20, u)) * (1 - .30 * smooth(.68, 1, u)) * q.uniform(.91, 1.09); wide = q.uniform(.85, 1.20); tone = .56 + hue + q.normal(0, .06); aw = k * (.030 + .052 * smooth(0, .35, u)) * q.uniform(.80, 1.12) if fine or i % 2 == 0 else 0
+            x_, o_ = (o, x) if last else (x, o); S = p + (0 if last else x_ * e * .0013 * k)
+            def one(j, out, fan, up, l, r, a_, tn):
+                dd = t + x_ * e * (0 if last else out) * wide + o_ * j * fan * wide + q.normal(0, .045, 3); dd /= np.linalg.norm(dd); n_ = x_ * e * (.15 if last else .75) + o_ * j * .72 + (o_ * .02 if j == 0 and last else 0); n_ = n_ - dd * (n_ @ dd); s.husk(S + t * up * k + o_ * j * .0011 * k, dd, t, n_ / np.linalg.norm(n_), l * w * q.uniform(.93, 1.07), r * w, tn, fine, a_, q)
+            if fine: [one(j, .46, .46, -.0004, .0094, .0026, .004 * k if fine == 2 else 0, tone - .10) for j in (-1, 1)]
+            [one(j, .40, .27, .0014, .0130, .0032, aw * q.uniform(.82, 1.08) * (q.random() > .05), tone + q.normal(0, .035)) for j in (-1, 1)]
+            if fine: one(q.choice((-.2, .2)), .26, .10, .0046, .0110, .0027, aw * q.uniform(.45, .85) * (q.random() > .25), tone + .05)
+    def straw(s, q, p, az, L, w, tone, dry=1.):
+        """a leaf that has done its work: it rises, gives way, hangs and curls"""
+        n = 20; g = np.linspace(0, 1, n); th = q.uniform(.75, 1.25) - (q.uniform(1.7, 2.7) * g ** q.uniform(.8, 1.5)) - .5 * smooth(0, 1, .5) * np.exp(-((g - q.uniform(.3, .6)) / .10) ** 2); da = q.normal(0, .5) * g ** 2; d = np.stack([np.cos(az + da), np.sin(az + da), 0 * g], 1); z = np.array((0, 0, 1.)); D = d * np.cos(th)[:, None] + z * np.sin(th)[:, None]; P = np.array(p) + np.concatenate([[(0, 0, 0)], np.cumsum(D[1:] * L / (n - 1), 0)]); e = np.stack([-d[:, 1], d[:, 0], 0 * g], 1); m = np.cross(D, e); tw = q.normal(0, 1.6) * dry * g ** 1.4 + .25 * np.sin(g * 9 + q.uniform(0, 6)) * dry; e, m = e * np.cos(tw)[:, None] + m * np.sin(tw)[:, None], m * np.cos(tw)[:, None] - e * np.sin(tw)[:, None]
+        W = w * np.minimum(1, (g + .04) * 6) ** .5 * (1 - g ** 2.2) ** .9 + .0001; curl = np.interp(g, [0, .3, 1], [.7, .55, 1.5]) * dry; b = len(s.V); x = np.linspace(-1, 1, 7); an = x[None] * curl[:, None]; V = P[:, None] + e[:, None] * (np.sin(an) / curl[:, None] * W[:, None])[..., None] + m[:, None] * ((1 - np.cos(an)) / curl[:, None] * W[:, None])[..., None]; s.V += V.reshape(-1, 3).tolist(); s.C += np.clip(tone + .16 * np.abs(x)[None] - .10 * (np.abs(x) < .1)[None] + q.normal(0, .02, (n, 7)) - .15 * g[:, None], 0, 1).ravel().tolist(); I = np.arange(n * 7).reshape(n, 7) + b; s.F += np.stack([I[:-1, :-1], I[:-1, 1:], I[1:, 1:], I[1:, :-1]], -1).reshape(-1, 4).tolist()
+    def stalk(s, rnd, x, y, h, fine, nod=None):
+        """a ripe plant: the straw bends a little at every joint, more below the ear, and the ear hangs by its own weight"""
+        q = rnd; f = 0 if fine is False else 1 if fine is True else fine; az = q.uniform(0, TAU); lean = q.uniform(.01, .11); nod = float(np.clip(q.gamma(2.6, .16), .06, 1.15)) if nod is None else nod; n = {2: 34, 1: 16, 0: 8}[f]; g = np.linspace(0, 1, n); a = lean * (.4 + g) + .60 * nod * np.clip((g - .74) / .26, 0, 1) ** 1.8 + q.normal(0, .012) * np.sin(g * 9 + q.uniform(0, 6)); b = az + q.normal(0, .5) * (1 - g); D = np.stack([np.sin(a) * np.cos(b), np.sin(a) * np.sin(b), np.cos(a)], 1); P = np.array((x, y, 0.)) + np.concatenate([[(0, 0, 0)], np.cumsum(D[1:] * h / (n - 1), 0)]); J = np.array((.16, .36, .60)) + q.normal(0, .02, 3); lig = J + (.10, .13, .15); R = np.interp(g, [0, .6, .8, 1], [.0021, .0018, .00135, .00115]); tone = .34 + .34 * g + q.normal(0, .05)
+        for j, l in zip(J, lig): R = R + .00055 * np.exp(-((g - j) / .012) ** 2) + .00042 * ((g > j) & (g < l)); tone = tone - .30 * np.exp(-((g - j) / .014) ** 2) + .10 * ((g > j) & (g < l))
+        X = np.cross(D, (.3, 1, .1)); X /= np.linalg.norm(X, axis=1, keepdims=True); O = np.cross(X, D); k = {2: 10, 1: 6, 0: 3}[f]; c = np.arange(k) / k * TAU; s.skin(P, X, O, R[:, None] * np.cos(c), R[:, None] * np.sin(c), tone[:, None])
+        for i, l in enumerate(lig):
+            if q.random() < (.85, .75, .60)[i]: s.straw(q, P[min(n - 1, int(l * (n - 1)))], az + i * math.pi + q.normal(0, .5), q.uniform(.11, .20), q.uniform(.0032, .0052), q.uniform(.22, .55)) if f else s.leaf(P[min(n - 1, int(l * (n - 1)))], q.uniform(0, TAU), .17, .005, .5)
+        s.ear(q, P[-1], D[-1], .75 * nod, q.uniform(1.02, 1.20) * (1 if f else 1.10), f, q.uniform(.112, .138), int(q.integers(19, 23)) if f else 15)
     def grown(s, g, seed=5):
         """one plant at the age g, 0..1: first a spear, then leaf after leaf unrolls, at last the ear"""
         q = np.random.default_rng(seed); h = .015 + 1.0 * g ** 1.25; lean = .10 * g; f = lambda u: np.array((lean * u * u + .012 * math.sin(u * 5) * g, .03 * math.sin(u * 3.1) * g, h * u)); s.tube([tuple(f(u)) for u in np.linspace(0, 1, 14)], [lerp(.0052, .0024, u) * (.55 + .45 * g) for u in np.linspace(0, 1, 14)], (.05, .75), 12)
@@ -189,18 +215,16 @@ class Plant:
             s.F += [(b + m * 3 + i_, b + m * 3 + i_ + 1, b + m * 3 + 4 + i_, b + m * 3 + 3 + i_) for m in range(n) for i_ in (0, 1)]
         k = smooth(.52, .86, g)
         if k > 0:
-            top = f(1.); d = f(1.) - f(.93); d /= np.linalg.norm(d); sd = np.cross(d, (0, 1, 0)); sd /= np.linalg.norm(sd); fr = np.cross(d, sd); L = .13 * k; N = 13
-            for i in range(N * 2):
-                u = i / (N * 2); qn = 1 if i % 2 else -1; c = top + d * L * u; w = (1 - .45 * abs(u - .35)) * k; dd = d + sd * qn * .50 + fr * (.24 if i % 4 < 2 else -.24); dd /= np.linalg.norm(dd); s.kernel(c, dd, .023 * w, .0068 * w, 2); e = c + dd * .018 * k; fw = d + sd * qn * .30 + fr * q.uniform(-.16, .16); s.tube([tuple(e), tuple(e + fw * .07 * k), tuple(e + fw * .14 * k)], [.0007, .0005, .0001], (.9, 1.), 4)
+            top = f(1.); d = f(1.) - f(.93); d /= np.linalg.norm(d); s.ear(q, top, d, .35, .35 + .70 * k, 2)
         return s
     def data(s, me): me.clear_geometry(); me.from_pydata(s.V, [], s.F); a = me.attributes.get('tone') or me.attributes.new('tone', 'FLOAT', 'POINT'); a.data.foreach_set('value', s.C); me.polygons.foreach_set('use_smooth', [True] * len(s.F)); me.update()
     def mesh(s, name, mat):
         me = bpy.data.meshes.new(name); me.from_pydata(s.V, [], s.F); a = me.attributes.new('tone', 'FLOAT', 'POINT'); a.data.foreach_set('value', s.C); me.polygons.foreach_set('use_smooth', [True] * len(s.F)); me.materials.append(mat); return me
-def tufts(mat, n=5, stalks=9, fine=False, seed=1, spread=.11):
+def tufts(mat, n=5, stalks=9, fine=False, seed=1, spread=.11, nod=None):
     L = []
     for k in range(n):
         r = np.random.default_rng(seed * 100 + k); p = Plant()
-        for i in range(stalks): p.stalk(r, r.normal(0, spread * .5), r.normal(0, spread * .5), r.uniform(.82, 1.04), fine)
+        for i in range(stalks): p.stalk(r, r.normal(0, spread * .5), r.normal(0, spread * .5), r.uniform(.82, 1.04), fine, nod)
         L.append(p.mesh('tuft%d_%d' % (seed, k), mat))
     return L
 class Field:
