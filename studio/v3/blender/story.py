@@ -28,7 +28,9 @@ class Earth:
         s.seed = corn('seed', surface('corn', corn_mat), .040, 160, 150, 200); m = 90; k = np.random.default_rng(3); s.top = Field(clods(M), np.zeros((m, 3)), 8); s.home = np.stack([k.normal(0, .017, m), k.normal(0, .013, m), k.uniform(-.004, .009, m) + Z0], 1); s.home[:, 2] -= (s.home[:, 0] ** 2 + s.home[:, 1] ** 2) * 9; s.top.size = k.uniform(.011, .024, m); s.start = k.uniform(.96, 1.42, m); s.dir = k.uniform(0, TAU, m)
         s.rows = Field(tufts(W, 6, 2, 2, 4, .05), rows(.84, 9, .42, .13, 5, None, .03), 12); s.rows.R = np.hypot(s.rows.P[:, 0], s.rows.P[:, 1]); s.rows.P[:, 2] = .02
         s.dust = Bits('dust', M, 170, 5); s.dv = np.stack([k.normal(0, .16, 170), k.normal(0, .16, 170), k.uniform(.15, .62, 170)], 1); s.ds = k.uniform(.0007, .0030, 170)
-        s.me = bpy.data.meshes.new('one'); s.me.materials.append(W); s.g = bpy.data.objects.new('one', s.me); bpy.context.collection.objects.link(s.g); s.m = motes(70, (.7, 1., .5), .0011, 4); cool(.6)
+        s.me = bpy.data.meshes.new('one'); s.me.materials.append(W); s.g = bpy.data.objects.new('one', s.me); bpy.context.collection.objects.link(s.g)
+        for z, k, lean in ((2.2, .84, .17), (4.1, .70, -.22)): o = bpy.data.objects.new('side', s.me); bpy.context.collection.objects.link(o); o.parent = s.g; o.rotation_euler = (lean, 0, z); o.scale = (k,) * 3   # one grain, three stems
+        s.m = motes(70, (.7, 1., .5), .0011, 4); cool(.6)
     def pose(s, t):
         T0 = .92; f = min(1, t / T0); land = max(0., t - T0); z = Z0 + .008 + 1.15 * (1 - f ** 1.7) + (.016 * max(0, math.sin(min(1, land / .16) * math.pi)) if land else 0)
         s.seed.location = (0, 0, z - .007 * smooth(1.0, 1.4, t) - .05 * smooth(1.55, 1.8, t)); s.seed.rotation_euler = (lerp(.2, .18, f), lerp(-.5, 1.44, f), lerp(-1.3, .42, f)); live = lerp(.01, .035, smooth(T0, 1.25, t)) * (1 - smooth(1.45, 1.8, t))
@@ -42,8 +44,8 @@ class Earth:
         # evening light while it falls; then the sun goes round twice, high enough that the shadow stays on the dial
         a = -.62 + (io(u) * .35 + u * .65) * TAU * 2.0; el = lerp(.62, .50, smooth(0, .25, u)); day = .5 + .5 * math.cos(a); dusk = 1 - .55 * smooth(1.2, 1.75, t) * (1 - smooth(0, .12, u)); sun(a, el, lerp(6.6, 7.5, day) * dusk, mixc((1, .76, .52), (1, .60, .30), day), .010, el)
         set_sky(low=mixc((.10, .072, .062), (.13, .052, .026), day), high=(.018, .022, .045), glow=(1, .44, .15), shade=(.02, .016, .022), wide=.26, near=2.4, haze=-.004, fill=1.9, ripe=smooth(.45, .95, u), cloud=.8, drift=t * .9, ember=live)
-        e = io(u); w = smooth(.55, 1.55, t); D = lerp(.150, .235, w) if u <= 0 else .235 + max(0, tallness - .045) * (3.0 if s.tall else 2.25) + e * .45; up = lerp(.12, .86, smooth(.30, .98, t)) if u <= 0 else lerp(.86, .80, e); az = -.42 + .30 * e
-        aim = Vector((0, 0, lerp(z, Z0 + .012, smooth(T0, 1.1, t)) if u <= 0 else Z0 + .012 + max(0, tallness - .045) * (.40 if s.tall else .48))); eye = aim + Vector((math.sin(az) * math.cos(up), -math.cos(az) * math.cos(up), math.sin(up))) * D
+        e = io(u); w = smooth(.55, 1.55, t); D = lerp(.150, .235, w) if u <= 0 else .235 + max(0, tallness - .045) * (2.3 if s.tall else 1.95) + e * .25; up = lerp(.12, .86, smooth(.30, .98, t)) if u <= 0 else lerp(.86, .80, e); az = -.42 + .30 * e
+        aim = Vector((0, 0, lerp(z, Z0 + .012, smooth(T0, 1.1, t)) if u <= 0 else Z0 + .012 + max(0, tallness - .045) * (.46 if s.tall else .50))); eye = aim + Vector((math.sin(az) * math.cos(up), -math.cos(az) * math.cos(up), math.sin(up))) * D
         if land and land < .35: eye.z += .0022 * math.sin(land * 60) * (1 - land / .35)
         return eye, aim, (.46 if s.tall else .33), lerp(.10, 0, w), D, lerp(1.6, 1.1, w) if u <= 0 else lerp(1.1, .9, u), lerp(1.12, 1.18, smooth(1.2, 2.2, t)), .5 * (1 - smooth(.6, 1.2, t))
 class Clock:
@@ -77,10 +79,10 @@ class Clock:
         gone = smooth(6.72, 6.95, t); s.one.location = (0, 0, -3 * gone); z = smooth(6.9, 7.5, t); e = io(clamp((t - CUT[4]) / 1.0)); s.g.scale = (lerp(.16, 1., e) * max(z, .001),) * 3; s.g.location = (0, 0, lerp(1.1, ZC, e)); s.g.rotation_euler = (0, 0, t * .8 * (1 - e))
         # the evening comes while the hands go round, then night
         v = clamp((t - CUT[2]) / (CUT[4] + .1 - CUT[2])); n = smooth(CUT[4] - .35, CUT[4] + .75, t); sun(lerp(-.62, .66, v), lerp(.30, .045, v ** 1.6), lerp(lerp(7.5, 14., smooth(0, .16, v)), .25, n), mixc((1, .64, .34), (1, .54, .25), v), .014, lerp(.46, .17, v))
-        set_sky(low=mixc((.15, .070, .034), (.040, .014, .018), n), high=mixc((.018, .021, .044), (.006, .008, .020), n), glow=(1, lerp(.46, .33, v), .15), shade=(.014, .012, .018), wide=lerp(.34, .12, n), near=lerp(3.0, .1, n), cloud=.92, haze=-.0008, ripe=smooth(-1.2, .25, a), ember=lerp(.5, 2.4, max(z * .6, n)), fill=lerp(1.5, 1.2, n), drift=.6 + t * .10, boil=.5 + t * .05); s.blue.data.energy = lerp(.7, .30, n)
+        set_sky(low=mixc((.15, .070, .034), (.040, .014, .018), n), high=mixc((.018, .021, .044), (.006, .008, .020), n), glow=(1, lerp(.46, .33, v), .15), shade=(.014, .012, .018), wide=lerp(.34, .12, n), near=lerp(3.0, .1, n), cloud=.92, haze=-.0008, ripe=smooth(-1.2, .25, a), ember=lerp(.5, 2.4, max(z * .6, n)), fill=lerp(1.5, 1.2, n), drift=.6 + t * .10, boil=.5 + t * .05); s.blue.data.energy = lerp(.7, lerp(1.7, .30, io(c)), n)
         # we rise from the one plant, stand still over the dial, and come down before the mark
-        far = 104 if s.tall else 84; D = 11. * (far / 11.) ** (io(a) * .6 + (1 - (1 - a) ** 1.7) * .4) if a < 1 else lerp(far, 66, io(c)); el = lerp(.80, .84, a) if a < 1 else lerp(.84, .045, io(c)); az = lerp(-.12, 0, a); aim = Vector((0, lerp(0, 2., io(a)) * (1 - io(c)), lerp(lerp(.34, 0, a), ZC * .78 if s.tall else ZC * .86, io(c)))); eye = aim + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * D; eye.z = max(eye.z, 1.6)
-        return eye, aim, lerp(.46 if s.tall else .33, .60 if s.tall else .36, a), 0., D, lerp(.9, .10, smooth(0, .5, a)), lerp(lerp(1.0, 1.28, smooth(0, .35, a)), .74, n), lerp(.7, .3, n)
+        far = 104 if s.tall else 84; D = 11. * (far / 11.) ** (io(a) * .6 + (1 - (1 - a) ** 1.7) * .4) if a < 1 else lerp(far, 66, io(c)); el = lerp(.80, 1.20, io(a)) if a < 1 else lerp(1.20, .045, io(c)); az = lerp(-.12, 0, a); aim = Vector((0, lerp(0, 2., io(a)) * (1 - io(c)), lerp(lerp(.34, 0, a), ZC * .78 if s.tall else ZC * .86, io(c)))); eye = aim + Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * D; eye.z = max(eye.z, 1.6)
+        return eye, aim, lerp(.46 if s.tall else .33, .60 if s.tall else .36, a), 0., D, lerp(.9, .10, smooth(0, .5, a)), lerp(lerp(1.0, 1.55, smooth(0, .35, a)), lerp(1.3, .74, io(c)), n), lerp(.7, .3, n)
 def film(out, kind, H, spp, a, b, step=1):
     tall = kind == 'tall'; W = H // 2 if tall else H * 16 // 9; os.makedirs(out, exist_ok=True); cur = None; k0 = None
     for f in range(a, b + 1, step):
