@@ -153,9 +153,19 @@ LIGHT = {   # az, el of the sun, strength, colour; then the sky
     'field':  (-.34, .13, 10., (1, .77, .48), dict(low=(.30, .215, .120), high=(.040, .085, .175), glow=(1, .68, .34), shade=(.07, .07, .08), wide=.38, near=2.2, cloud=.8, haze=-.0011, fill=1.7, drift=5.2), 1.0),
     'make':   (2.6, .50, .35, (.55, .68, 1), dict(low=(.030, .034, .062), high=(.005, .009, .024), glow=(.55, .40, .42), shade=(.006, .008, .014), wide=.02, near=0., cloud=.55, haze=-.0010, fill=1.6, drift=2.3), 1.55),
     'hand':   (.20, .085, 10.5, (1, .50, .20), dict(low=(.24, .085, .034), high=(.022, .024, .058), glow=(1, .44, .15), shade=(.022, .018, .026), wide=.42, near=4.0, cloud=.95, haze=-.0008, fill=2.4, drift=.9), 1.30)}
+# the opening film: seven shots, about two seconds each. frames; how the eye and the point it looks at travel; how much wider a tall (1:2) and a wide (16:9) frame look; where they look higher or lower
+REEL = {
+    'birth':  (48, (-.030, .000, -.012), (.020, .070, .006), (0, 0, .004), 1.30, 1.10, .010, .006),
+    'spread': (40, (-.10, -.10, -.10), (.10, .14, .06), (0, 0, 0), 1.22, 1.0, .02, .02),
+    'notice': (42, (-.055, -.01, .006), (.045, .01, -.004), (0, 0, 0), 1.25, 1.25, .012, .050),
+    'field':  (42, (-.022, -.10, .05), (.004, .00, .00), (0, 0, 0), 1.24, 1.08, .0, .0),
+    'make':   (48, (-.05, -.02, -.10), (.05, .10, .05), (0, 0, .10), 1.22, 1.12, .0, .0),
+    'hand':   (46, (-.09, -.06, .03), (.05, .06, -.01), (0, 0, 0), 1.34, 1.05, .0, .0),
+    'last':   (54, (.006, .020, .000), (.0, -.060, .010), (0, 0, -.010), 1.42, 1.22, -.022, -.004)}
+ORDER = list(REEL)
 class Valley:
-    def __init__(s, age, tall, grow=False):
-        s.age, s.tall, s.grow = age, tall, grow; q = STATE[age]; world(True); s.c = camera((0, 0, 0), (0, 1, 0), 30); s.c.rotation_mode = 'QUATERNION'; g = np.random.default_rng(3); s.F = []; s.T = []
+    def __init__(s, age, tall, grow=False, reel=None):
+        s.reel = reel; s.age, s.tall, s.grow = age, tall, grow; q = STATE[age]; world(True); s.c = camera((0, 0, 0), (0, 1, 0), 30); s.c.rotation_mode = 'QUATERNION'; g = np.random.default_rng(3); s.F = []; s.T = []
         A, D = np.meshgrid(np.linspace(-.95, .95, 620), np.concatenate([np.linspace(.35, 9, 230), np.geomspace(9.05, 1500, 420)])); X, Y = np.sin(A) * D, np.cos(A) * D - 9; Z = land(X, Y) - {'birth': .35, 'notice': .35, 'hand': .35}.get(age, 0.) * sm(1.62, 1.2, np.hypot(X, Y)); d = np.abs(X - river(Y)); n1, n2 = fbm(X / 22, Y / 22, 5), fbm(X / 3, Y / 3, 4)
         rock = np.stack([.105 + .035 * n1, .092 + .03 * n1, .084 + .03 * n1], -1) * (1 + .5 * n2[..., None]); green = np.stack([.060 + .030 * n1, .098 + .030 * n1, .022 + .01 * n1], -1) * (1 + .3 * n2[..., None]); wet = np.exp(-(d / (wide(Y) * 1.5)) ** 2) * sm(30, 50, Y); C = rock * q['bare'] + green * (1 - q['bare'])
         if q.get('crop') or q.get('town'):   # strips of field between the river and the hills, each its own colour and its own way of furrows
@@ -177,7 +187,7 @@ class Valley:
     def ears(s, P, seed, kind=2, k=1., n=9, per=4, spread=.06): f = Field(tufts(s.W, n, per, kind, seed, spread), P, seed); f.size *= k; s.F.append(f); return f
     def at_birth(s, g):
         h = s.patch(); mesh('pool', [(-1.2, -1.2, s.z0 - h), (1.2, -1.2, s.z0 - h), (1.2, 1.2, s.z0 - h), (-1.2, 1.2, s.z0 - h)], [(0, 1, 2, 3)], loose('pool', lambda t: t.new('BsdfPrincipled', Base_Color=(.012, .010, .009), Roughness=.015, IOR=1.33).outputs[0])); s.crumbs(26000, 1.1)
-        L = loose('young', leafy((.085, .205, .018), (.33, .56, .075), (.20, .36, .04))); me, D, R = seedling(L); o = put(me, (0, 0, s.micro(.001, 0) - .004), (0, 0, .35), 1.); s.shoot = o; d = drops(D, R, loose('dew', glass)); d.parent = o; d.visible_shadow = False
+        L = loose('young', youngskin); me, D, R = seedling(L); o = put(me, (0, 0, s.micro(.001, 0) - .004), (0, 0, .35), 1.); s.shoot = o; y = down(*seedling.hair); y.parent = o; m = o.modifiers.new('thick', 'SOLIDIFY'); m.thickness, m.offset = .00034, -1; d = drops(D, R, loose('dew', glass)); d.parent = o; d.visible_shadow = False
         for x, y, t, k in ((-.135, .20, 2.2, .72), (.19, .31, .9, .62), (.05, .62, 4., .8), (-.34, .55, 1., .7)): b = put(seedling(L, .050, 7)[0], (x, y, s.micro(x, y) - .003), (0, 0, t), k)
     def at_spread(s, g):
         G = s.G; stem = leafy((.05, .10, .015), (.17, .27, .05), (.10, .16, .03)); st = loose('stem', stem); A = [bloom(st, loose('white', leafy((.80, .78, .72), (.93, .92, .88), (.88, .82, .80))), loose('heart', plain((.80, .42, .03), .6)), 100 + i) for i in range(6)]; B = [bloom(st, loose('red', leafy((.16, .010, .008), (.74, .060, .025), (.60, .04, .02))), loose('seedhead', plain((.045, .055, .025), .7)), 120 + i, 'poppy') for i in range(5)]
@@ -196,7 +206,7 @@ class Valley:
         s.wild(g, 1000, 1.7, 7, lambda P: (np.abs(P[:, 0] + .45) > .72) & (fbm(P[:, 0] / 1.1 + 2, P[:, 1] / 1.1, 3) > -.25)); K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (-.95, 4.7, s.at(-.95, 4.7) - .02), 'kneel', 1.70, -.75, R)
     def at_field(s, g):
         n = 30000; P = np.stack([g.uniform(-1, 1, n), -3.0 + 11.5 * g.uniform(0, 1, n) ** 1.15, np.zeros(n)], 1); P[:, 0] *= 1.5 + (P[:, 1] + 3.6) * .80; way = lambda y: -.10 + .42 * np.sin((y + 3.) * .42); P = P[np.abs(P[:, 0] - way(P[:, 1])) > .33 + .05 * fbm(P[:, 0] / .3, P[:, 1] / .3, 2)]; P = P[P[:, 1] > -2.2]; P[:, 2] = land(P[:, 0], P[:, 1]) - .02; k = 1 + .10 * fbm(P[:, 0] / 1.4, P[:, 1] / 1.4, 3); a = P[:, 1] < -.4; f = s.ears(P[a], 63, 2, .98, 10, 3, .05); f.size *= k[a]; f = s.ears(P[~a], 64, False, 1., 8, 4, .06); f.size *= k[~a]; s.smoke(); H = np.array([(x, y, s.at(x, y) - .02) for x, y in ((-.245, -2.86), (-.33, -2.74), (-.17, -2.62), (-.40, -2.52), (-.27, -2.44), (.225, -2.92), (.315, -2.80), (.18, -2.58), (.38, -2.60), (.29, -2.42), (-.46, -2.78), (.46, -2.84))]); f = s.ears(H, 71, 2, 1., 12, 2, .035); f.size = np.array([1.14, 1.22, 1.0, 1.20, 1.08, 1.04, 1.22, .98, 1.18, 1.08, 1.24, 1.22])
-        K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (float(way(1.3)), 1.3, s.at(way(1.3), 1.3) + .02), 'walk', 1.72, 1.4, R); light('AREA', 30, (-1.5, -1.6, 2.3), (0, -2.8, 1.05), .7, (1, .70, .38)); light('AREA', 5, (.9, -4.3, 2.0), (0, -2.7, 1.05), 1., (.72, .80, 1.))
+        K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (float(way(1.3)), 1.3, s.at(way(1.3), 1.3) + .02), 'stand' if s.reel else 'walk', 1.72, 1.4, R); light('AREA', 30, (-1.5, -1.6, 2.3), (0, -2.8, 1.05), .7, (1, .70, .38)); light('AREA', 5, (.9, -4.3, 2.0), (0, -2.7, 1.05), 1., (.72, .80, 1.))
     def smoke(s):
         """the hearths of the village"""
         def m(t):
@@ -258,22 +268,26 @@ class Valley:
     def pose(s, t, u=1.):
         """t seconds for the wind. u 0..1: how far the first shoot has become a forest (birth to spread), or the town has lit its lamps"""
         az, el, e, col, sky, gain = LIGHT[s.age]
+        if s.reel == 'birth': k = io(u); el = lerp(.095, .165, k); e = lerp(3.5, e, k); gain *= lerp(.62, 1., k); sky = {**sky, 'near': sky['near'] * lerp(.4, 1., k), 'glow': mixc((1, .40, .20), sky['glow'], k)}
         if s.grow:
             A, B = LIGHT['birth'], LIGHT['spread']; k = smooth(.15, .9, u); az, el, e, col = lerp(.30, .46, k), lerp(.060, .26, k), lerp(A[2], B[2], k), mixc(A[3], B[3], k); sky = {n: mixc(A[4][n], B[4][n], k) if isinstance(A[4][n], tuple) else lerp(A[4][n], B[4][n], k) for n in A[4]}; gain = lerp(A[5], B[5], k); sky['drift'] = 1.2 + u * .5
             front = lambda P, a, b, w: 1 - (1 - np.clip((lerp(a, b, u) - np.hypot(P[:, 0], P[:, 1]) ** .55) / w, 0, 1)) ** 2
             for f in s.F: f.pose(t * 1.4, .16, np.maximum(front(f.P, -2.2, 21, 2.4), .001), 1.2)
             for f in s.T: f.pose(t * .8, .02, np.maximum(front(f.P, -9, 44, 9.), .001), .5)
         else:
-            for f in s.F: f.pose(1.3 + t * 1.4, .16, 1., 1.2)
+            for f in s.F: f.pose(1.3 + t * 1.4, .10 if s.reel == 'field' else .16, 1., 1.2)
             for f in s.T: f.pose(1.3 + t * .8, .02, 1., .5)
         if s.age == 'make':
-            up = (s.lz + t * .028) % 1.; z = -10 + up ** .85 * (22 + s.lp[:, 1] * .62); [(setattr(o, 'location', (p[0] + math.sin(t * .5 + i) * .5, p[1], h)), setattr(o, 'scale', (k,) * 3)) for i, (o, p, h, k) in enumerate(zip(s.lo, s.lp, z, s.lsize * np.clip(up * 14, .01, 1)))]; sky = {**sky, 'lamp': lerp(.0, 1., smooth(0, .5, u))}
+            up = (s.lz + t * .028) % 1.; z = -10 + up ** .85 * (22 + s.lp[:, 1] * .62); [(setattr(o, 'location', (p[0] + math.sin(t * .5 + i) * .5, p[1], h)), setattr(o, 'scale', (k,) * 3)) for i, (o, p, h, k) in enumerate(zip(s.lo, s.lp, z, s.lsize * np.clip(up * 14, .01, 1) * max(smooth(.02, .45, u), .001)))]; sky = {**sky, 'lamp': lerp(.0, 1., smooth(0, .5, u))}
         sun(az, el, e, col, .012, {'notice': .62}.get(s.age, max(el, .37))); set_sky(**{'ripe': 1. if s.age in ('field', 'hand', 'make') else .75, 'lamp': .25, 'boil': .3, 'ember': 3. if s.age == 'hand' else 0., **sky}); s.blue.data.energy = {'birth': .55, 'make': .5}.get(s.age, .4)
         x, y, h, ax, az_, tv, roll, foc, blur = EYE[s.age]
         if s.age == 'make':
             for o in s.big: o.location = (.20, -.72 + t * .05, s.z0 + 1.02 + t * .16); o.rotation_euler = (.03 * math.sin(t), .035, .10 + t * .05)
             s.flame.location = Vector(s.big[0].location) + Vector((0, 0, -.05)); s.flame.data.energy = 7 * sky['lamp']
-        s0 = float(land(np.array(0.), np.array(0.))); tv = tv if s.tall else tv * .62; return (x, y, h + s0), (ax, 0, az_ + s0), tv, roll, foc, (12 / tv) / (blur * foc * 2 * tv * 1000), gain
+        s0 = float(land(np.array(0.), np.array(0.))); tv = tv if s.tall else tv * .62; f0 = foc
+        if s.reel:
+            _, a, b, c, wt, ww, ut, uw = REEL[s.reel]; q = [lerp(i, j, u) for i, j in zip(a, b)]; x += q[0]; y += q[1]; h += q[2]; ax += c[0] * u; az_ += c[2] * u + (ut if s.tall else uw); foc -= q[1]; tv *= wt if s.tall else ww
+        return (x, y, h + s0), (ax, 0, az_ + s0), tv, roll, foc, (12 / tv) / (blur * f0 * 2 * tv * 1000), gain
 def note(n, c, gain, shaft):
     from bpy_extras.object_utils import world_to_camera_view as W2
     l = bpy.data.objects['thesun']; p = W2(bpy.context.scene, c, c.matrix_world.translation - Vector(l['sky']) * -900); json.dump(dict(sun=[round(q, 5) for q in p], gain=round(gain, 4), shaft=round(shaft, 4)), open(n[:-4] + '.json', 'w'))
@@ -291,9 +305,7 @@ if __name__ == '__main__':
             n = f'{out}/{kind}_{list(STATE).index(a) + 1:04d}.exr'
             if os.path.exists(n): continue
             t0 = time.time(); sc = setup(H * 4 // 5 if tall else H * 2, H, spp, False); V = Valley(a, tall); print('built', a, round(time.time() - t0, 1), flush=True); shoot(sc, V, n, lambda j: (0., 1.)); print('S', a, round(time.time() - t0, 1), flush=True)
-    else:
-        a, b = int(v[6]), int(v[7]); N = {'birth': 84, 'town': 48}[v[5]]; sc = setup(H // 2 if tall else H * 16 // 9, H, spp, True); V = Valley('spread' if v[5] == 'birth' else 'make', tall, v[5] == 'birth')
-        for f in range(a, b + 1):
-            n = f'{out}/{kind}_{f:04d}.exr'
-            if os.path.exists(n): continue
-            t0 = time.time(); sc.cycles.seed = f; shoot(sc, V, n, lambda j: (clamp(f + j, 0, N) / 24, clamp((f + j) / N))); print('F', f, round(time.time() - t0, 1), flush=True)
+    elif how == 'reel':   # python ages.py reel OUT KIND HEIGHT SAMPLES SHOT [STEP] - every STEPth frame, those that exist are left alone
+        a, step = v[5], int(v[6]) if len(v) > 6 else 1; N = REEL[a][0]; base = sum(REEL[q][0] for q in ORDER[:ORDER.index(a)]); L = [f for f in range(0, N, step) if not os.path.exists(f'{out}/{kind}_{base + f:04d}.exr')]
+        if L: sc = setup(H // 2 if tall else H * 16 // 9, H, spp, False); sc.cycles.adaptive_threshold = .03; sc.render.use_persistent_data = True; V = Valley('birth' if a == 'last' else a, tall, reel=a)
+        for f in L: t0 = time.time(); sc.cycles.seed = f; shoot(sc, V, f'{out}/{kind}_{base + f:04d}.exr', lambda j: (f / 24 * .6, f / (N - 1))); print('F', a, f, round(time.time() - t0, 1), flush=True)

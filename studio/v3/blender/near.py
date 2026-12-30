@@ -20,29 +20,47 @@ def drops(P, R, mat):
     bm = bmesh.new()
     for p, r in zip(P, R): bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1., matrix=__import__('mathutils').Matrix.Translation(p) @ __import__('mathutils').Matrix.Diagonal((r, r, r * .86, 1)))
     me = bpy.data.meshes.new('dew'); bm.to_mesh(me); bm.free(); me.materials.append(mat); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); return put(me)
+def youngskin(t):
+    """skin of a seedling: cells, pale veins, the sun going through it, a stem still red from the dark"""
+    A = lambda n: (lambda k: (setattr(k, 'attribute_name', n), k.outputs['Fac'])[1])(t.n.new('ShaderNodeAttribute')); co = t.n.new('ShaderNodeTexCoord').outputs['Object']; tone, vein, red = A('tone'), A('vein'), A('red'); n = t.noise(co, 420., 6, .65); m = t.noise(co, 95., 5, .6, .5); cell = t.noise(co, 2600., 2, .5)
+    c = t.mix(t.math('ADD', tone, t.math('MULTIPLY', t.math('SUBTRACT', m, .5), .9)), (.050, .155, .014), (.27, .50, .055)); c = t.mix(t.math('MULTIPLY', vein, .62), c, (.46, .62, .20)); c = t.mix(t.math('MULTIPLY', t.ramp(n, .52, .75), .35), c, (.36, .44, .09)); c = t.mix(t.math('MULTIPLY', red, t.ramp(m, .25, .7, .55, 1.)), c, (.34, .085, .060))
+    b = t.n.new('ShaderNodeBump'); t.put(b.inputs['Strength'], .55); t.put(b.inputs['Distance'], .00022); t.put(b.inputs['Height'], t.math('ADD', t.math('ADD', n, t.math('MULTIPLY', cell, .45)), t.math('MULTIPLY', vein, -.9))); d = t.new('BsdfPrincipled', Base_Color=c, Roughness=t.math('ADD', .34, t.math('MULTIPLY', n, .25)), Subsurface_Weight=.25, Subsurface_Radius=(.0012, .0022, .0005), Subsurface_Scale=1.); d.inputs['Specular IOR Level'].default_value = .38; t.l.new(b.outputs[0], d.inputs['Normal'])
+    tr = t.new('BsdfTranslucent', Color=t.mix(t.math('MULTIPLY', vein, .55), c, (.10, .20, .02))); t.l.new(b.outputs[0], tr.inputs['Normal']); x = t.n.new('ShaderNodeMixShader'); t.put(x.inputs[0], .46); t.l.new(d.outputs[0], x.inputs[1]); t.l.new(tr.outputs[0], x.inputs[2]); return x.outputs[0]
+def down(P, N, seed=5, l=(.0007, .0017), r=.000016, name='down'):
+    """the fine hair of young plants: it catches the light from behind"""
+    q = np.random.default_rng(seed); c = bpy.data.curves.new(name, 'CURVE'); c.dimensions = '3D'; c.bevel_depth, c.bevel_resolution = r, 1; c.materials.append(loose('down', lambda t: (lambda d, tr, m: (t.put(m.inputs[0], .6), t.l.new(d.outputs[0], m.inputs[1]), t.l.new(tr.outputs[0], m.inputs[2]), m.outputs[0])[-1])(t.new('BsdfPrincipled', Base_Color=(.80, .82, .68), Roughness=.35), t.new('BsdfTranslucent', Color=(.85, .88, .70)), t.n.new('ShaderNodeMixShader'))))
+    for p, n in zip(P, N):
+        k = q.uniform(*l); n = np.asarray(n) + q.normal(0, .28, 3); n /= np.linalg.norm(n); s_ = c.splines.new('POLY'); s_.points.add(3)
+        for j, a in enumerate((0, .4, .75, 1.)): w = np.asarray(p) + n * k * a + np.array((0, 0, -.22 * k * a * a)); s_.points[j].co = (*w, 1); s_.points[j].radius = 1 - .8 * a
+    return put(c)
 # ---------- the shoot: two seed leaves, a stem, the first true leaves still folded
 def seedling(mat, h=.062, seed=3):
-    r = np.random.default_rng(seed); V, F, C = [], [], []
+    r = np.random.default_rng(seed); V, F, C, E, B, HP, HN = [], [], [], [], [], [], []
     def tube(P, R, k=20, tone=(.2, .7)):
         b = len(V); n = len(P)
         for j in range(n):
             f = P[min(j + 1, n - 1)] - P[max(j - 1, 0)]; f = f / np.linalg.norm(f); u = np.cross(f, (0, 1, .1)); u /= np.linalg.norm(u); v = np.cross(f, u)
-            for i in range(k): a = i / k * TAU; V.append(P[j] + (u * math.cos(a) + v * math.sin(a)) * R[j]); C.append(lerp(*tone, j / (n - 1)))
+            for i in range(k): a = i / k * TAU; V.append(P[j] + (u * math.cos(a) + v * math.sin(a)) * R[j]); C.append(lerp(*tone, j / (n - 1))); E.append(.10 * max(0, math.sin(a * 5))); B.append(max(0, 1 - j / (n - 1) * 1.7) ** 1.2 * .85)
         F.extend((b + j * k + i, b + j * k + (i + 1) % k, b + j * k + k + (i + 1) % k, b + j * k + k + i) for j in range(n - 1) for i in range(k))
     stem = lambda u: np.array((.010 * math.sin(u * 2.6) - .004 * u, .004 * math.sin(u * 3), h * u)); tube([stem(u) for u in np.linspace(0, 1, 40)], [lerp(.0021, .00125, u) for u in np.linspace(0, 1, 40)])
     def leaf(p, az, L, W, rise, droop, fold, tone, tip=2.4, wav=.0):
         """a real leaf: a middle rib, veins pressed in, an edge that is never straight"""
-        n, m = 46, 23; b = len(V); d = np.array((math.cos(az), math.sin(az), 0.)); e = np.array((-d[1], d[0], 0.)); up = np.array((0, 0, 1.)); c = np.array(p); th = rise; rib = []
+        n, m = 110, 55; b = len(V); d = np.array((math.cos(az), math.sin(az), 0.)); e = np.array((-d[1], d[0], 0.)); up = np.array((0, 0, 1.)); c = np.array(p); th = rise; rib = []
         for j in range(n + 1): rib.append((c.copy(), th)); c = c + (d * math.cos(th) + up * math.sin(th)) * L / n; th -= droop / n * (.5 + 1.4 * j / n)
         for j, (c, th) in enumerate(rib):
             u = j / n; w = W * (math.sin(math.pi * min(1, u ** .62 * .97 + .03)) ** .8) * (1 - .25 * u ** tip) + .0004; nrm = -d * math.sin(th) + up * math.cos(th)
             for i in range(m):
-                s_ = i / (m - 1) * 2 - 1; lift = fold * abs(s_) ** 1.25 * w - .00035 * math.exp(-(s_ / .07) ** 2) - .00022 * math.sin((u * 13 - abs(s_) * 3.2) * TAU / 2) ** 8 * (1 - abs(s_)) + wav * w * math.sin(u * 17 + s_ * 2) * abs(s_) ** 3; V.append(c + e * s_ * w + nrm * lift); C.append(tone + .30 * abs(s_) + .25 * math.exp(-(s_ / .06) ** 2))
+                s_ = i / (m - 1) * 2 - 1; lift = fold * abs(s_) ** 1.25 * w - .00035 * math.exp(-(s_ / .07) ** 2) - .00022 * math.sin((u * 13 - abs(s_) * 3.2) * TAU / 2) ** 8 * (1 - abs(s_)) + wav * w * math.sin(u * 17 + s_ * 2) * abs(s_) ** 3; ve = max(math.exp(-(s_ / .055) ** 2), max(0, math.sin((u * 13 - abs(s_) * 3.2) * TAU / 2)) ** 26 * (1 - abs(s_)) ** .7 * .8 if u > .06 else 0); V.append(c + e * s_ * w * (1 + .018 * math.sin(u * 41 + s_ * 3)) + nrm * (lift + .00016 * math.sin(u * 29 + s_ * 5 + az))); C.append(tone + .22 * abs(s_)); E.append(ve); B.append(.0); (r.random() < (.9 if i in (0, m - 1) else .20)) and (HP.append(V[-1]), HN.append((e * s_ * 1.3 - nrm * .5 + d * .3) if i in (0, m - 1) else -nrm + d * .2))
         F.extend((b + j * m + i, b + j * m + i + 1, b + (j + 1) * m + i + 1, b + (j + 1) * m + i) for j in range(n) for i in range(m - 1)); return rib
     top = stem(.97); L = [leaf(top, .25, .036, .0098, .62, .95, .34, .40), leaf(top, .25 + math.pi * .94, .034, .0094, .74, 1.15, .36, .36), leaf(stem(1.), 1.35, .020, .0052, 1.22, .55, .95, .62, 1.6, .10), leaf(stem(1.), 1.35 + math.pi, .015, .0040, 1.32, .35, 1.1, .70, 1.6, .10)]
     me = raw('seedling', V, F, mat, True, C); D, R = [], []
+    for k_, Q in (('vein', E), ('red', B)): me.attributes.new(k_, 'FLOAT', 'POINT').data.foreach_set('value', np.array(Q, 'f'))
+    for u, a in zip(r.uniform(.04, .97, 1500), r.uniform(0, TAU, 1500)): q_ = np.array((math.cos(a), math.sin(a), .10)); HP.append(stem(u) + q_ * lerp(.0020, .0012, u) * (1, 1, 0)); HN.append(q_)
+    me['down'] = 1; seedling.hair = (HP, HN)
     for rib, W in zip(L[:2], (.0098, .0094)):   # dew where the leaf bends and at its tip
-        for j, s_, q in ((44, 0, .00165), (33, .55, .0009), (27, -.35, .0012), (20, .25, .0007), (16, -.6, .00085), (37, -.5, .0006)): c, th = rib[j]; D.append(tuple(c + np.array((0, 0, q * (.80 if j < 44 else -.75) + .30 * abs(s_) ** 1.25 * W)) + np.array((-.24, .97, 0)) * s_ * W * .8)); R.append(q)
+        for j, s_, q in ((107, 0, .00165), (79, .55, .0009), (64, -.35, .0012), (48, .25, .0007), (38, -.6, .00085), (88, -.5, .0006)): c, th = rib[j]; D.append(tuple(c + np.array((0, 0, q * (.80 if j < 107 else -.75) + .30 * abs(s_) ** 1.25 * W)) + np.array((-.24, .97, 0)) * s_ * W * .8)); R.append(q)
+    for rib, W in zip(L[:2], (.0098, .0094)):   # and the breath of the night, too fine to be drops yet
+        for _ in range(130): j = int(r.integers(4, 108)); s_ = r.uniform(-.92, .92); u = j / 110; c, th = rib[j]; q = min(.00042, .00009 / r.uniform(.14, 1) ** .9); w = W * (math.sin(math.pi * min(1, u ** .62 * .97 + .03)) ** .8) * (1 - .25 * u ** 2.4); a_ = .25 if rib is L[0] else .25 + math.pi * .94; D.append(tuple(c + np.array((-math.sin(a_), math.cos(a_), 0)) * s_ * w + np.array((0, 0, .35 * abs(s_) ** 1.25 * w + q * .55)))); R.append(q)
     for u, q in ((.55, .0008), (.33, .0010)): D.append(tuple(stem(u) + (.0022, -.0012, 0))); R.append(q)
     return me, D, R
 # ---------- the meadow

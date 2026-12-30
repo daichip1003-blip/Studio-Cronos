@@ -24,9 +24,9 @@ export const letters = ({ T, t } = LAW, s = {}) => {
   };
 };
 const K = { CR: -.2, ST: -.4, TU: -.4, IO: -.9, DI: -.9, 'O-': -1.4, '-C': -1.4, RO: -2.2, ON: -.9, NO: -.9, OS: -.9, TO: -2 };
-export const word = (t, { gap = 4.4, law = LAW, s = {} } = {}) => { const L = letters(law, s); let x = 0, d = ''; [...t].forEach((c, i) => { const [w, f] = L[c]; if (i) x += gap + (K[t[i - 1] + c] || 0); d += f(x); x += w; }); return { d, w: x }; };
+export const word = (t, { gap = 4.4, law = LAW, s = {} } = {}) => { const L = letters(law, s); let x = 0; const parts = []; [...t].forEach((c, i) => { const [w, f] = L[c]; if (i) x += gap + (K[t[i - 1] + c] || 0); parts.push(f(x)); x += w; }); return { d: parts.join(''), w: x, parts }; };
 /** two lines of one length: the name opens with the stone and closes with it */
-export const stack = (lead = 5) => { const b = word('CRONOS'), a = word('STUDIO-'), f = word('STUDIO-', { gap: 4.4 + (b.w - a.w) / 6 }); return { a: f.d, b: b.d, w: b.w, y: H + lead, h: 2 * H + lead }; };
+export const stack = (lead = 5) => { const b = word('CRONOS'), a = word('STUDIO-'), f = word('STUDIO-', { gap: 4.4 + (b.w - a.w) / 6 }); return { a: f.d, b: b.d, A: f.parts, B: b.parts, w: b.w, y: H + lead, h: 2 * H + lead }; };
 if (process.argv[1]?.endsWith('logo.mjs') && process.argv[2] == 'write') {
   const { writeFileSync } = await import('fs'), dir = new URL('.', import.meta.url).pathname;
   const svg = (vb, body, bg = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img"><title>Studio-Cronos</title>${bg}${body}</svg>\n`, p = (d, c, x = '') => `<path fill="${c}" fill-rule="evenodd" d="${d}"${x}/>`;
@@ -38,5 +38,10 @@ if (process.argv[1]?.endsWith('logo.mjs') && process.argv[2] == 'write') {
   }
   // small sizes: thicker slabs, cuts open right to the wall, on whole pixels of a 16 grid
   writeFileSync(dir + 'icon.svg', svg('0 0 32 32', p(stone({ b: 4.5, m: 1, o: 12 }), '#f3efe6', ' transform="translate(4 4)"'), '<rect width="32" height="32" fill="#0b0806"/>'));
-  writeFileSync(dir + 'inline.json', JSON.stringify({ mark: stone(), word: line, stack: st }));
+}
+if (process.argv[1]?.endsWith('logo.mjs') && process.argv[2] == 'put') {   // node logo.mjs put FILE... : fills <svg class="wm"> (one line) and <svg class="sk"> (two lines, letter by letter) in the pages
+  const { readFileSync, writeFileSync } = await import('fs'), line = word('STUDIO-CRONOS'), st = stack(), n = v => +v.toFixed(3);
+  const wm = `<svg class="wm" viewBox="0 -.3 ${n(line.w)} 24.6" aria-hidden="true"><path fill-rule="evenodd" d="${line.d}"/></svg>`;
+  const row = (L, y, far) => `<g transform="translate(0 ${y})">${L.map((d, i) => `<path style="--k:${far ? L.length - 1 - i : i}" fill-rule="evenodd" d="${d}"/>`).join('')}</g>`, sk = `<svg class="sk" viewBox="0 -.3 ${n(st.w)} ${n(st.h + .6)}" aria-hidden="true">${row(st.A, 0)}${row(st.B, st.y, 1)}</svg>`;
+  for (const f of process.argv.slice(3)) writeFileSync(f, readFileSync(f, 'utf8').replace(/<svg class="wm"[^]*?<\/svg>/g, wm).replace(/<svg class="sk"[^]*?<\/svg>/g, sk));
 }
