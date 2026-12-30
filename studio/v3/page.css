@@ -11,3 +11,4 @@ dl{margin-top:clamp(40px,5vw,72px);max-width:900px}dl div{display:grid;grid-temp
 @media(orientation:landscape){.ring>img{height:74svh;bottom:-3svh}.ring .l{right:55%}.ring .r{left:58%;height:69svh}.ring h1{width:min(44vw,92svh);bottom:6svh}}
 .shots{padding-inline:0!important}.shots video{width:100%;aspect-ratio:16/9;object-fit:cover}.shots div{display:flex;gap:10px;margin-top:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.shots div img{flex:none;width:84vw;height:auto;scroll-snap-align:center}@media(min-width:820px){.shots div img{flex:1;width:0;min-width:0}}
 @media(prefers-reduced-motion:reduce){.ring *{animation:none}}
+.tag{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.4;color:var(--dim)}.tag b{padding:5px 12px 6px;color:var(--ink);background:var(--hand);font-weight:700}
