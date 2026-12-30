@@ -143,14 +143,14 @@ EYE = {   # where we stand, where we look (at y = 0), half height of the view, w
     'birth':  (.03, -.335, .083, .004, .058, .31, .02, .335, .085),
     'spread': (0, -2.35, .50, 0, .78, .50, 0, 1.25, .040),
     'notice': (.015, -.40, .115, .012, .108, .33, .01, .395, .042),
-    'field':  (0, -3.9, 2.30, 0, 2.02, .50, 0, 3.3, .010),
+    'field':  (0, -3.75, 1.40, 0, 1.34, .50, 0, .93, .021),
     'make':   (0, -2.45, 1.16, .02, 1.34, .52, 0, 1.62, .034),
     'hand':   (0, -2.55, .62, 0, .80, .50, 0, 1.50, .030)}
 LIGHT = {   # az, el of the sun, strength, colour; then the sky
     'birth':  (-.165, .165, 13., (1, .62, .34), dict(low=(.17, .105, .080), high=(.026, .046, .090), glow=(1, .56, .28), shade=(.034, .040, .056), wide=.34, near=2.2, cloud=.9, haze=-.0011, fill=2.4, drift=1.2), 1.25),
     'spread': (-.42, .24, 9.5, (1, .86, .64), dict(low=(.30, .36, .40), high=(.040, .115, .27), glow=(1, .80, .56), shade=(.17, .20, .24), wide=.30, near=1.6, cloud=.75, haze=-.0012, fill=1.6, drift=3.1), .80),
     'notice': (.30, .17, 12., (1, .66, .34), dict(low=(.27, .150, .070), high=(.035, .060, .115), glow=(1, .60, .26), shade=(.040, .036, .044), wide=.40, near=3.0, cloud=.85, haze=-.0008, fill=2.2, drift=.4), 1.12),
-    'field':  (-.34, .13, 10., (1, .72, .40), dict(low=(.30, .215, .120), high=(.040, .085, .175), glow=(1, .68, .34), shade=(.07, .07, .08), wide=.38, near=2.2, cloud=.8, haze=-.0011, fill=1.7, drift=5.2), .85),
+    'field':  (-.34, .13, 10., (1, .77, .48), dict(low=(.30, .215, .120), high=(.040, .085, .175), glow=(1, .68, .34), shade=(.07, .07, .08), wide=.38, near=2.2, cloud=.8, haze=-.0011, fill=1.7, drift=5.2), 1.0),
     'make':   (2.6, .50, .35, (.55, .68, 1), dict(low=(.030, .034, .062), high=(.005, .009, .024), glow=(.55, .40, .42), shade=(.006, .008, .014), wide=.02, near=0., cloud=.55, haze=-.0010, fill=1.6, drift=2.3), 1.55),
     'hand':   (.20, .085, 10.5, (1, .50, .20), dict(low=(.24, .085, .034), high=(.022, .024, .058), glow=(1, .44, .15), shade=(.022, .018, .026), wide=.42, near=4.0, cloud=.95, haze=-.0008, fill=2.4, drift=.9), 1.30)}
 class Valley:
@@ -195,8 +195,8 @@ class Valley:
             if i in up: me = bpy.data.meshes.new('spear%d' % i); me.materials.append(V); Plant().grown(up[i], 5 + i).data(me); put(me, (x, y, z - .001), (g.normal(0, .10), g.normal(0, .10), g.uniform(0, TAU)), .30)
         s.wild(g, 1000, 1.7, 7, lambda P: (np.abs(P[:, 0] + .45) > .72) & (fbm(P[:, 0] / 1.1 + 2, P[:, 1] / 1.1, 3) > -.25)); K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (-.95, 4.7, s.at(-.95, 4.7) - .02), 'kneel', 1.70, -.75, R)
     def at_field(s, g):
-        n = 30000; P = np.stack([g.uniform(-1, 1, n), -3.0 + 11.5 * g.uniform(0, 1, n) ** 1.15, np.zeros(n)], 1); P[:, 0] *= 1.5 + (P[:, 1] + 3.6) * .80; way = lambda y: -.10 + .42 * np.sin((y + 3.) * .42); P = P[np.abs(P[:, 0] - way(P[:, 1])) > .27 + .05 * fbm(P[:, 0] / .3, P[:, 1] / .3, 2)]; P = P[(P[:, 1] > -2.75) | (np.abs(P[:, 0]) > .9)]; P[:, 2] = land(P[:, 0], P[:, 1]) - .02; k = 1 + .10 * fbm(P[:, 0] / 1.4, P[:, 1] / 1.4, 3); a = P[:, 1] < -.4; f = s.ears(P[a], 63, 2, .98, 10, 3, .05); f.size *= k[a]; f = s.ears(P[~a], 64, False, 1., 8, 4, .06); f.size *= k[~a]; s.smoke()
-        K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (float(way(3.2)), 3.2, s.at(way(3.2), 3.2) + .02), 'walk', 1.72, 1.4, R)
+        n = 30000; P = np.stack([g.uniform(-1, 1, n), -3.0 + 11.5 * g.uniform(0, 1, n) ** 1.15, np.zeros(n)], 1); P[:, 0] *= 1.5 + (P[:, 1] + 3.6) * .80; way = lambda y: -.10 + .42 * np.sin((y + 3.) * .42); P = P[np.abs(P[:, 0] - way(P[:, 1])) > .33 + .05 * fbm(P[:, 0] / .3, P[:, 1] / .3, 2)]; P = P[P[:, 1] > -2.2]; P[:, 2] = land(P[:, 0], P[:, 1]) - .02; k = 1 + .10 * fbm(P[:, 0] / 1.4, P[:, 1] / 1.4, 3); a = P[:, 1] < -.4; f = s.ears(P[a], 63, 2, .98, 10, 3, .05); f.size *= k[a]; f = s.ears(P[~a], 64, False, 1., 8, 4, .06); f.size *= k[~a]; s.smoke(); H = np.array([(x, y, s.at(x, y) - .02) for x, y in ((-.245, -2.86), (-.33, -2.74), (-.17, -2.62), (-.40, -2.52), (-.27, -2.44), (.225, -2.92), (.315, -2.80), (.18, -2.58), (.38, -2.60), (.29, -2.42), (-.46, -2.78), (.46, -2.84))]); f = s.ears(H, 71, 2, 1., 12, 2, .035); f.size = np.array([1.14, 1.22, 1.0, 1.20, 1.08, 1.04, 1.22, .98, 1.18, 1.08, 1.24, 1.22])
+        K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (float(way(1.3)), 1.3, s.at(way(1.3), 1.3) + .02), 'walk', 1.72, 1.4, R); light('AREA', 30, (-1.5, -1.6, 2.3), (0, -2.8, 1.05), .7, (1, .70, .38)); light('AREA', 5, (.9, -4.3, 2.0), (0, -2.7, 1.05), 1., (.72, .80, 1.))
     def smoke(s):
         """the hearths of the village"""
         def m(t):
@@ -216,7 +216,7 @@ class Valley:
         e = sheaf(W); e.location = (.36, -.90, s.z0 + .40); e.rotation_euler = (-.05, .10, 0)
         for x, y, t, k in ((-1.5, 3.2, 1., 1.), (1.9, 4.6, 2., 1.), (-2.6, 6.8, 3., 1.05), (.9, 8.4, 4., 1.)): e = sheaf(W, 70, int(x * 9 + 40)); e.location = (x, y, s.at(x, y) + .40); e.rotation_euler = (.05, .06, t)
         h = hook(loose('iron', iron), loose('oldwood', oldwood), .0132); h.location = (-.12, -1.10, s.z0 + .315); h.rotation_euler = (-.24, -.62, -.10); light('AREA', 30, (1.0, .9, 1.7), (-.1, -1.1, .35), 1.0, (1, .60, .30)); light('AREA', 46, (-1.55, -1.75, .62), (-.12, -1.1, .32), .55, (1, .62, .32)); light('AREA', 7, (-.5, -2.9, 1.9), (-.1, -1.1, .3), .9, (.62, .70, 1.)); light('AREA', 26, (-1.1, .1, .9), (-.12, -1.1, .35), .45, (1, .64, .34))
-        K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (-.86, 2.6, s.at(-.86, 2.6)), 'give', 1.74, .06, R); person(K, (.12, 2.62, s.at(.12, 2.62)), 'take', 1.16, math.pi, R); s.seed = grain('seed', loose('grain', grain_mat), .06, 20, 16); s.seed.location = (-.30, 2.66, s.at(-.86, 2.6) + 1.05)
+        K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (-.86, 2.6, s.at(-.86, 2.6)), 'give', 1.74, .06, R); person(K, (.12, 2.62, s.at(.12, 2.62)), 'take', 1.16, math.pi, R); s.seed = grain('seed', loose('grain', grain_mat), .034, 20, 16); s.seed.location = (-.30, 2.66, s.at(-.86, 2.6) + 1.05)
         s.wh = Field(tufts(W, 6, 6, True, 4, .10), np.array([(x, y, s.at(x, y) - .02) for x in np.arange(-9, 9, .14) for y in np.arange(8.6, 12, .22)]), 67); s.F.append(s.wh)
     def hills(s):
         """far mountains; the one peak by which the place is known again"""

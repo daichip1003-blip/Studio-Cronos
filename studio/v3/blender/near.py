@@ -77,9 +77,9 @@ def bloom(stem, petal, heart, seed, kind='daisy'):
     me = bpy.data.meshes.new('bloom%d' % seed); me.from_pydata([tuple(v) for v in V], [], F); a = me.attributes.new('tone', 'FLOAT', 'POINT'); a.data.foreach_set('value', C); [me.materials.append(m) for m in (stem, petal, heart)]; me.polygons.foreach_set('material_index', M); me.polygons.foreach_set('use_smooth', [True] * len(F)); return me
 # ---------- a light of paper
 def paper(t, e=1.35):
-    """thin paper pulled over rings: fibres, folds, brighter near the flame, the mark brushed on it by hand"""
+    """thin paper pulled over rings: fibres, folds, brighter near the flame, nothing written on it"""
     co = t.n.new('ShaderNodeTexCoord').outputs['Object']; sep = t.n.new('ShaderNodeSeparateXYZ'); t.put(sep.inputs[0], co); z = sep.outputs[2]; f = t.noise(t.vec('MULTIPLY', co, (1, 1, 2.6)), 26., 8, .7, .8); g = t.noise(co, 5., 5, .6, .4); fib = t.ramp(f, .40, .68); heat = t.math('ADD', t.math('MULTIPLY', t.math('EXPONENT', t.math('MULTIPLY', z, -3.0)), 1.), .16)
-    a = t.n.new('ShaderNodeAttribute'); a.attribute_name = 'tone'; ink = t.math('MULTIPLY', a.outputs['Fac'], t.ramp(f, .30, .46, .55, 1.)); s_ = t.math('MULTIPLY', t.math('MULTIPLY', heat, t.math('ADD', t.math('MULTIPLY', fib, .30), t.math('ADD', t.math('MULTIPLY', g, .55), .42))), t.math('SUBTRACT', 1., t.math('MULTIPLY', ink, .93)))
+    a = t.n.new('ShaderNodeAttribute'); a.attribute_name = 'tone'; ink = t.math('MULTIPLY', a.outputs['Fac'], t.ramp(f, .30, .46, .55, 1.)); s_ = t.math('MULTIPLY', t.math('MULTIPLY', heat, t.math('ADD', t.math('MULTIPLY', fib, .55), t.math('ADD', t.math('MULTIPLY', g, .55), .42))), t.math('SUBTRACT', 1., t.math('MULTIPLY', ink, .93)))
     col = t.mix(t.math('MINIMUM', heat, 1.), (1, .17, .026), (1, .42, .10)); em = t.new('Emission', Color=col, Strength=t.math('MULTIPLY', t.math('MULTIPLY', s_, val(t, 'lamp', 1.)), e)); b = t.n.new('ShaderNodeBump'); t.put(b.inputs['Strength'], .7); t.put(b.inputs['Distance'], .006); t.put(b.inputs['Height'], t.math('ADD', f, g)); d = t.new('BsdfPrincipled', Base_Color=t.mix(ink, (.62, .50, .36), (.03, .02, .016)), Roughness=.7); t.l.new(b.outputs[0], d.inputs['Normal']); ad = t.n.new('ShaderNodeAddShader'); t.l.new(em.outputs[0], ad.inputs[0]); t.l.new(d.outputs[0], ad.inputs[1]); return ad.outputs[0]
 def lantern(h=.62, r0=.20, S=220, N=150, mat=None):
     """made like a sail between seven thin rings; the paper sinks a little between them"""
@@ -87,11 +87,7 @@ def lantern(h=.62, r0=.20, S=220, N=150, mat=None):
     for j in range(N + 1):
         u = j / N; sag = abs(math.sin(u * 7 * math.pi)) ** .8; r = prof(u) * (1 - .035 * sag)
         for i in range(S):
-            a = i / S * TAU; k = r * (1 + .012 * sag * math.sin(a * 9 + ph[0] + u * 4) + .008 * sag * math.sin(a * 23 + ph[1] + u * 11)); V.append((math.cos(a) * k, math.sin(a) * k, u * h)); x = ((a + TAU * .25 + math.pi) % TAU - math.pi) * prof(u) / (.125 * h / .62) + .0; y = (u - .50) * h / (.125 * h / .62); ink = 0.
-            if abs(x) < 1.4 and abs(y) < 1.4:   # the three sickles and the grain, by brush
-                for s_, w in RINGS:
-                    A = math.hypot(x, y) / s_; d = (1 - (1 - w) ** 2) / (2 * (.8 + 1 - w)); B = math.hypot(x / s_ - d, y / s_) / (1 - w + d); ink = max(ink, smooth(1.04, .97, A) * smooth(.97, 1.03, B))
-                ink = max(ink, smooth(1.15, .85, math.hypot(x / .085, y / .19)))
+            a = i / S * TAU; k = r * (1 + .012 * sag * math.sin(a * 9 + ph[0] + u * 4) + .008 * sag * math.sin(a * 23 + ph[1] + u * 11)); V.append((math.cos(a) * k, math.sin(a) * k, u * h)); ink = 0.   # plain paper: no emblem in the picture
             C.append(ink)
     F = [(j * S + i, j * S + (i + 1) % S, j * S + S + (i + 1) % S, j * S + S + i) for j in range(N) for i in range(S)]; me = raw('lantern', V, F, mat or loose('paper1', paper), True, C); V, F = [], []
     for j in range(8):   # the rings
