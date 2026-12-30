@@ -6,7 +6,7 @@
   $('.lock h1').replaceChildren(...[...'Studio-Cronos'].map((c, i, a) => { const s = document.createElement('span'); if (i == 7) { s.className = 'c'; s.innerHTML = '<svg viewBox="1 0 42 48"><path d="' + $('.mark .r0').getAttribute('d') + '"/></svg>'; } else s.textContent = c; s.ariaHidden = true; s.style.setProperty('--k', Math.abs(i - (a.length - 1) / 2)); return s; }));
 
   /* the film: which file fits this phone and this line. CUES: the word that goes with each part, in seconds */
-  const up = innerHeight > innerWidth, LOCK = up ? 11.3 : 9.55, CUES = up ? [[.25, 1.7, 'まく。'], [1.95, 4.35, '育てる。'], [4.6, 6.4, '実る。'], [6.6, 8.4, '刈る。'], [8.6, 11.0, '種が、残る。']] : [[.25, 1.7, 'まく。'], [1.95, 3.9, '育てる。'], [4.15, 5.9, '実る。'], [6.1, 7.9, '刈る。'], [8.1, 9.3, '種が、残る。']];
+  const LOCK = 11.3, CUES = [[.25, 1.7, 'まく。'], [1.95, 4.35, '育てる。'], [4.6, 6.4, '実る。'], [6.6, 8.4, '刈る。'], [8.6, 11.0, '種が、残る。']];
   const net = navigator.connection || {}, tall = () => innerHeight > innerWidth;
   const pick = () => { const slow = net.saveData || /2g|3g/.test(net.effectiveType || '') || (navigator.deviceMemory || 8) <= 2, px = (tall() ? innerWidth : innerWidth * .62) * Math.min(devicePixelRatio || 1, 3); return `media/film-${tall() ? 'tall' : 'wide'}${slow || px < 700 ? '-s' : ''}.mp4`; };
   const locked = on => { B.classList.toggle('lock-on', on); again.textContent = on ? 'もう一度' : '映像を飛ばす'; if (on) needle(0); };
