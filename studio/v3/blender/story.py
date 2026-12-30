@@ -16,8 +16,11 @@ def save(n, c, gain, shaft):
     l = bpy.data.objects['thesun']; p = W2(bpy.context.scene, c, c.matrix_world.translation - Vector(l['sky']) * -900); json.dump(dict(sun=[round(q, 5) for q in p], gain=round(gain, 4), shaft=round(shaft, 4)), open(n[:-4] + '.json', 'w'))
 class Bits:
     """many small things that fly: one mesh, written anew for each picture"""
-    def __init__(s, name, mat, n, seed):
+    def __init__(s, name, mat, n, seed, crumb=False):
         q = np.random.default_rng(seed); s.n = n; s.me = bpy.data.meshes.new(name); s.o = bpy.data.objects.new(name, s.me); bpy.context.collection.objects.link(s.o); s.me.materials.append(mat); T4 = np.array([(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)], float) * .6; s.shape = np.stack([T4 @ np.linalg.qr(q.normal(size=(3, 3)))[0] * q.uniform(.6, 1.2, 3) for _ in range(n)]); s.q = q
+        if crumb:   # seen from close by: uneven little lumps, not four-sided chips
+            bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.5); V = np.array([v.co for v in bm.verts]); T = [[v.index for v in f.verts] for f in bm.faces]; bm.free(); m = len(V); D = q.normal(size=(n, 5, 3)); D /= np.linalg.norm(D, axis=2, keepdims=True); s.shape = V * (1 + .5 * np.tanh(3 * np.einsum('vc,nkc->nvk', V * 2, D) - 1).mean(2))[..., None] * q.uniform(.6, 1.2, (n, 1, 3)) * 1.5
+            s.me.from_pydata(np.zeros((n * m, 3)).tolist(), [], [[i * m + a for a in f] for i in range(n) for f in T]); s.me.polygons.foreach_set('use_smooth', [True] * len(s.me.polygons)); return
         s.me.from_pydata(np.zeros((n * 4, 3)).tolist(), [], [(i * 4 + a, i * 4 + b, i * 4 + c) for i in range(n) for a, b, c in ((0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2))])
     def put(s, P, size): s.me.vertices.foreach_set('co', (P[:, None] + s.shape * size[:, None, None]).astype('f').ravel()); s.me.update()
 class Earth:
@@ -27,7 +30,7 @@ class Earth:
         s.F = Field(clods(M), np.stack([np.cos(a) * q, np.sin(a) * q, np.cos(q / .42 * TAU) * -.041 - .002], 1), 6); z = .0072 / r.uniform(.035, 1, n) ** .80 * (1 + q * .35); s.F.size = np.where(q < .10, np.minimum(z, .013), np.minimum(z, .085)); s.F.pose(0, .35, 1., 1.)
         s.seed = corn('seed', surface('corn', corn_mat), .040, 160, 150, 200); m = 90; k = np.random.default_rng(3); s.top = Field(clods(M), np.zeros((m, 3)), 8); s.home = np.stack([k.normal(0, .017, m), k.normal(0, .013, m), k.uniform(-.004, .009, m) + Z0], 1); s.home[:, 2] -= (s.home[:, 0] ** 2 + s.home[:, 1] ** 2) * 9; s.top.size = k.uniform(.011, .024, m); s.start = k.uniform(.96, 1.42, m); s.dir = k.uniform(0, TAU, m)
         s.rows = Field(tufts(W, 6, 2, 2, 4, .05), rows(.84, 9, .42, .13, 5, None, .03), 12); s.rows.R = np.hypot(s.rows.P[:, 0], s.rows.P[:, 1]); s.rows.P[:, 2] = .02
-        s.dust = Bits('dust', M, 170, 5); s.dv = np.stack([k.normal(0, .16, 170), k.normal(0, .16, 170), k.uniform(.15, .62, 170)], 1); s.ds = k.uniform(.0007, .0030, 170)
+        s.dust = Bits('dust', M, 170, 5, True); s.dv = np.stack([k.normal(0, .16, 170), k.normal(0, .16, 170), k.uniform(.15, .62, 170)], 1); s.ds = k.uniform(.0007, .0030, 170)
         s.me = bpy.data.meshes.new('one'); s.me.materials.append(W); s.g = bpy.data.objects.new('one', s.me); bpy.context.collection.objects.link(s.g)
         for z, k, lean in ((2.2, .84, .17), (4.1, .70, -.22)): o = bpy.data.objects.new('side', s.me); bpy.context.collection.objects.link(o); o.parent = s.g; o.rotation_euler = (lean, 0, z); o.scale = (k,) * 3   # one grain, three stems
         s.m = motes(70, (.7, 1., .5), .0011, 4); cool(.6)
