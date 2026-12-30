@@ -141,14 +141,14 @@ STATE = {   # what stands there
     'hand':   dict(grass=1, trees=.40, bare=0., crop=1, village=1, cut=1)}
 EYE = {   # where we stand, where we look (at y = 0), half height of the view, what is sharp, how far the rest melts
     'birth':  (.03, -.335, .083, .004, .058, .31, .02, .335, .085),
-    'spread': (0, -2.35, .50, 0, .78, .50, 0, 1.25, .040),
-    'notice': (.015, -.40, .115, .012, .108, .33, .01, .395, .042),
+    'spread': (-.012, -.36, .252, .010, .272, .30, .0, .350, .050),
+    'notice': (.015, -.34, .078, .000, .073, .31, .0, .335, .050),
     'field':  (0, -3.75, 1.40, 0, 1.34, .50, 0, .93, .021),
     'make':   (0, -2.45, 1.16, .02, 1.34, .52, 0, 1.62, .034),
     'hand':   (0, -2.55, .62, 0, .80, .50, 0, 1.50, .030)}
 LIGHT = {   # az, el of the sun, strength, colour; then the sky
     'birth':  (-.165, .165, 13., (1, .62, .34), dict(low=(.17, .105, .080), high=(.026, .046, .090), glow=(1, .56, .28), shade=(.034, .040, .056), wide=.34, near=2.2, cloud=.9, haze=-.0011, fill=2.4, drift=1.2), 1.25),
-    'spread': (-.42, .24, 9.5, (1, .86, .64), dict(low=(.30, .36, .40), high=(.040, .115, .27), glow=(1, .80, .56), shade=(.17, .20, .24), wide=.30, near=1.6, cloud=.75, haze=-.0012, fill=1.6, drift=3.1), .80),
+    'spread': (-.10, .22, 13., (1, .80, .52), dict(low=(.34, .27, .17), high=(.050, .120, .25), glow=(1, .72, .40), shade=(.12, .13, .14), wide=.36, near=2.4, cloud=.6, haze=-.0010, fill=1.8, drift=3.1), 1.0),
     'notice': (.30, .17, 12., (1, .66, .34), dict(low=(.27, .150, .070), high=(.035, .060, .115), glow=(1, .60, .26), shade=(.040, .036, .044), wide=.40, near=3.0, cloud=.85, haze=-.0008, fill=2.2, drift=.4), 1.12),
     'field':  (-.34, .13, 10., (1, .77, .48), dict(low=(.30, .215, .120), high=(.040, .085, .175), glow=(1, .68, .34), shade=(.07, .07, .08), wide=.38, near=2.2, cloud=.8, haze=-.0011, fill=1.7, drift=5.2), 1.0),
     'make':   (2.6, .50, .35, (.55, .68, 1), dict(low=(.030, .034, .062), high=(.005, .009, .024), glow=(.55, .40, .42), shade=(.006, .008, .014), wide=.02, near=0., cloud=.55, haze=-.0010, fill=1.6, drift=2.3), 1.55),
@@ -156,8 +156,8 @@ LIGHT = {   # az, el of the sun, strength, colour; then the sky
 # the opening film: seven shots, about two seconds each. frames; how the eye and the point it looks at travel; how much wider a tall (1:2) and a wide (16:9) frame look; where they look higher or lower
 REEL = {
     'birth':  (48, (-.030, .000, -.012), (.020, .070, .006), (0, 0, .004), 1.30, 1.28, .010, .016),
-    'spread': (40, (-.10, -.10, -.10), (.10, .14, .06), (0, 0, 0), 1.22, 1.0, .02, .02),
-    'notice': (42, (-.055, -.01, .006), (.045, .01, -.004), (0, 0, 0), 1.25, 1.62, .012, .016),
+    'spread': (40, (-.030, -.030, -.020), (.016, .026, .008), (.006, 0, .004), 1.32, 1.15, .012, .010),
+    'notice': (42, (-.030, -.012, .004), (.022, .016, -.004), (0, 0, .002), 1.42, 1.40, .014, .022),
     'field':  (42, (-.022, -.10, .05), (.004, .00, .00), (0, 0, 0), 1.24, 1.08, .0, .0),
     'make':   (48, (-.05, -.02, -.10), (.05, .10, .05), (0, 0, .10), 1.22, 1.12, .0, .0),
     'hand':   (46, (-.09, -.06, .03), (.05, .06, -.01), (0, 0, 0), 1.34, 1.36, .0, -.046),
@@ -190,20 +190,30 @@ class Valley:
         L = loose('young', youngskin); me, D, R = seedling(L); o = put(me, (0, 0, s.micro(.001, 0) - .004), (0, 0, .35), 1.); s.shoot = o; y = down(*seedling.hair); y.parent = o; m = o.modifiers.new('thick', 'SOLIDIFY'); m.thickness, m.offset = .00034, -1; d = drops(D, R, loose('dew', glass)); d.parent = o; d.visible_shadow = False
         for x, y, t, k in ((-.135, .20, 2.2, .72), (.19, .31, .9, .62), (.05, .62, 4., .8), (-.34, .55, 1., .7)): b = put(seedling(L, .050, 7)[0], (x, y, s.micro(x, y) - .003), (0, 0, t), k)
     def at_spread(s, g):
-        G = s.G; stem = leafy((.05, .10, .015), (.17, .27, .05), (.10, .16, .03)); st = loose('stem', stem); A = [bloom(st, loose('white', leafy((.80, .78, .72), (.93, .92, .88), (.88, .82, .80))), loose('heart', plain((.80, .42, .03), .6)), 100 + i) for i in range(6)]; B = [bloom(st, loose('red', leafy((.16, .010, .008), (.74, .060, .025), (.60, .04, .02))), loose('seedhead', plain((.045, .055, .025), .7)), 120 + i, 'poppy') for i in range(5)]
-        n = 760; P = np.stack([g.uniform(-3.2, 3.2, n), -2.0 + 7 * g.uniform(0, 1, n) ** 1.3, 0 * g.uniform(0, 1, n)], 1); P = P[(fbm(P[:, 0] / .9, P[:, 1] / .9, 3) > -.05) & (np.hypot(P[:, 0], P[:, 1] + 2.3) > .72)]; P[:, 2] = land(P[:, 0], P[:, 1]) - .01; f = Field(A, P, 41); f.size *= 1.12; s.F.append(f)
-        n = 300; P = np.stack([g.uniform(-3, 3, n), -1.7 + 7 * g.uniform(0, 1, n) ** 1.2, 0 * g.uniform(0, 1, n)], 1); P = P[fbm(P[:, 0] / 1.1 + 7, P[:, 1] / 1.1, 3) > .06]; P = np.concatenate([P, [(.23, -1.22, 0), (.36, -1.02, 0), (-.40, -.92, 0)]]); P[:, 2] = land(P[:, 0], P[:, 1]) - .01; f = Field(B, P, 42); f.size *= 1.25; s.F.append(f); s.wild(g, 170, -1.6, 3.4)
+        """one flower, close, the morning sun coming through it; behind it the others, and the first wheat, wild"""
+        st = loose('stem', youngskin); S_ = loose('silk', silk); K = loose('dark', plain((.012, .006, .016), .6)); M = (S_, st, K); G = s.G
+        def stand(me, hair, at, t, k, fine=True):
+            o = put(me, (*at, s.at(*at) - .004), (0, 0, t), k)
+            if fine: h = down(*hair, l=(.0016, .0046), r=.000022, name='down'); h.parent = o
+            return o
+        s.shoot = stand(*poppy(M, .262, 3, .047, 1.0, (.10, -.16)), (.004, 0), .2, 1.); stand(*bud(M, .238, 4), (-.030, .030), 2.7, 1.); stand(*bud(M, .185, 9), (.058, .10), .5, .95); stand(*poppy(M, .235, 8, .040, .8, (-.2, -.1), hairs=900), (.085, .24), 1.4, 1.)
+        L = [poppy(M, .25 + .02 * i, 20 + i, .038, .9 + .12 * i, (.1 * i - .1, -.25), (16, 26), hairs=1)[0] for i in range(4)]
+        n = 620; P = np.stack([g.uniform(-3.4, 3.4, n), .34 + 7 * g.uniform(0, 1, n) ** 1.4, np.zeros(n)], 1); P = P[(fbm(P[:, 0] / .8 + 5, P[:, 1] / .8, 3) > -.02)]; P[:, 2] = land(P[:, 0], P[:, 1]) - .02; f = Field(L, P, 71); f.size *= g.uniform(.85, 1.3, len(P)); s.F.append(f)
+        soft = loose('fine', lambda t: (lambda k, d, m: (d.inputs['Specular IOR Level'].__setattr__('default_value', .06), t.put(m.inputs[0], .62), t.l.new(d.outputs[0], m.inputs[1]), t.l.new(t.new('BsdfTranslucent', Color=k).outputs[0], m.inputs[2]), m.outputs[0])[-1])(*(lambda k: (k, t.new('BsdfPrincipled', Base_Color=k, Roughness=.75), t.n.new('ShaderNodeMixShader')))(t.mix((lambda n: (setattr(n, 'attribute_name', 'tone'), n.outputs['Fac'])[1])(t.n.new('ShaderNodeAttribute')), (.035, .085, .012), (.13, .24, .035)))))
+        n = 2600; r, a = .13 + 1.5 * g.uniform(0, 1, n) ** 1.1, g.uniform(-1.3, 1.3, n); P = np.stack([np.sin(a) * r, np.cos(a) * r - .04, 0 * a], 1); P[:, 2] = land(P[:, 0], P[:, 1]) - .01; f = Field(blades(soft, 8, 9, .21, 9, .0015, 16), P, 72); f.size *= .75 + .5 * g.uniform(0, 1, n); s.F.append(f); s.wild(g, 520, .9, 7, lambda P: fbm(P[:, 0] / 1.1 + 2, P[:, 1] / 1.1, 3) > -.1)
     def wild(s, g, n, y0, y1, keep=None, seed=61):
         P = np.stack([g.uniform(-3, 3, n), g.uniform(y0, y1, n), np.zeros(n)], 1); P = P if keep is None else P[keep(P)]; P[:, 2] = land(P[:, 0], P[:, 1]) - .02; return s.ears(P, seed, 2, .82, 9, 2, .05)
     def at_notice(s, g):
-        """an ear has fallen; from its grains it comes up green again. someone bends down to it"""
+        """an ear has fallen; from its grains it comes up green again. someone's hand comes near"""
         s.patch(1.7, .022, .0); s.crumbs(24000, 1.1, .9); L = tufts(s.W, 3, 1, 2, 91, .0); lay = lambda k, x, y, t, l: put(L[k], (x, y, s.micro(x, y) + .010), (0, math.pi / 2 - .02, t), l)
         lay(0, -.30, .62, -1.02, .62); lay(1, .52, .55, 3.55, .55); C = [corn('corn', loose('corn', corn_mat), .0098, 72, 64, 90).data]; [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.data is C[0]]
-        G = np.array([(-.012, -.002), (.030, .022), (-.050, .030), (.058, -.012), (-.085, .008), (.012, .060), (-.028, .080), (.090, .050), (-.120, .062), (.045, .110), (-.070, .130), (.004, -.040), (-.045, -.036), (.120, .010), (-.16, .02), (.15, .09), (.075, -.045)]); up = {0: .30, 1: .19, 2: .24, 5: .33, 8: .28, 9: .22, 4: .13, 15: .3}; V = loose('spear', leafy((.10, .24, .020), (.36, .60, .085), (.22, .38, .04)))
+        G = np.array([(-.012, -.002), (.030, .022), (-.050, .030), (.058, -.012), (-.085, .008), (.012, .060), (-.028, .080), (.090, .050), (-.120, .062), (.045, .110), (-.070, .130), (.004, -.040), (-.045, -.036), (.120, .010), (-.16, .02), (.15, .09), (.075, -.045)]); up = {0: .074, 1: .050, 2: .056, 5: .062, 8: .066, 9: .058, 4: .036, 15: .060}; turn = {0: .35}; Yg = loose('young', youngskin); dew = loose('dew', glass)
         for i, (x, y) in enumerate(G):
             z = s.micro(x, y); put(C[0], (x, y, z + .0014), (g.uniform(1.25, 1.75), g.uniform(-.2, .2), g.uniform(0, TAU)), g.uniform(.9, 1.1))
-            if i in up: me = bpy.data.meshes.new('spear%d' % i); me.materials.append(V); Plant().grown(up[i], 5 + i).data(me); put(me, (x, y, z - .001), (g.normal(0, .10), g.normal(0, .10), g.uniform(0, TAU)), .30)
-        s.wild(g, 1000, 1.7, 7, lambda P: (np.abs(P[:, 0] + .45) > .72) & (fbm(P[:, 0] / 1.1 + 2, P[:, 1] / 1.1, 3) > -.25)); K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (-.95, 4.7, s.at(-.95, 4.7) - .02), 'kneel', 1.70, -.75, R)
+            if i in up:
+                me, hair, T = sprout(Yg, 5 + i, up[i], 2 + (i % 3 != 1)); q = put(me, (x, y, z - .001), (g.normal(0, .06), g.normal(0, .06), turn.get(i, i * 1.3)), 1.); e = down(*hair, l=(.0004, .0011), r=.000014, name='edge'); e.parent = q; t = T[T[:, 2] > .018]; w = drops(t + (0, 0, -.0007), g.uniform(.0009, .0015, len(t)), dew); w.parent = q; w.visible_shadow = False; m = q.modifiers.new('thick', 'SOLIDIFY'); m.thickness = .00022
+        z = s.micro(0, 0); hand(loose('hand', skin), loose('sleeve', linen((.30, .235, .165))), (.010, .125, z + .104), (.70, -.26, -.52), (.50, .06, .80)); light('AREA', .30, (.30, .10, .34), (-.02, .08, .12), .16, (1, .66, .36))
+        s.wild(g, 1000, 1.7, 7, lambda P: (np.abs(P[:, 0] + .45) > .72) & (fbm(P[:, 0] / 1.1 + 2, P[:, 1] / 1.1, 3) > -.25))
     def at_field(s, g):
         n = 30000; P = np.stack([g.uniform(-1, 1, n), -3.0 + 11.5 * g.uniform(0, 1, n) ** 1.15, np.zeros(n)], 1); P[:, 0] *= 1.5 + (P[:, 1] + 3.6) * .80; way = lambda y: -.10 + .42 * np.sin((y + 3.) * .42); P = P[np.abs(P[:, 0] - way(P[:, 1])) > .33 + .05 * fbm(P[:, 0] / .3, P[:, 1] / .3, 2)]; P = P[P[:, 1] > -2.2]; P[:, 2] = land(P[:, 0], P[:, 1]) - .02; k = 1 + .10 * fbm(P[:, 0] / 1.4, P[:, 1] / 1.4, 3); a = P[:, 1] < -.4; f = s.ears(P[a], 63, 2, .98, 10, 3, .05); f.size *= k[a]; f = s.ears(P[~a], 64, False, 1., 8, 4, .06); f.size *= k[~a]; s.smoke(); H = np.array([(x, y, s.at(x, y) - .02) for x, y in ((-.245, -2.86), (-.33, -2.74), (-.17, -2.62), (-.40, -2.52), (-.27, -2.44), (.225, -2.92), (.315, -2.80), (.18, -2.58), (.38, -2.60), (.29, -2.42), (-.46, -2.78), (.46, -2.84))]); f = s.ears(H, 71, 2, 1., 12, 2, .035); f.size = np.array([1.14, 1.22, 1.0, 1.20, 1.08, 1.04, 1.22, .98, 1.18, 1.08, 1.24, 1.22])
         K = surface('skin', linen((.105, .070, .045))); R = surface('linen', linen((.150, .100, .062))); person(K, (float(way(1.3)), 1.3, s.at(way(1.3), 1.3) + .02), 'stand' if s.reel else 'walk', 1.72, 1.4, R); light('AREA', 30, (-1.5, -1.6, 2.3), (0, -2.8, 1.05), .7, (1, .70, .38)); light('AREA', 5, (.9, -4.3, 2.0), (0, -2.7, 1.05), 1., (.72, .80, 1.))
@@ -237,7 +247,7 @@ class Valley:
     def meadow(s, q, g):
         G = s.G = surface('grass', leafy((.040, .085, .010), (.20, .32, .050), (.16, .17, .03))); lush = {'spread': 1.15, 'notice': .62, 'make': .8, 'field': .5, 'hand': .0}[s.age]
         if lush:
-            n = 15000; a, r = g.uniform(-1.1, 1.1, n), .34 + 6.4 * g.uniform(0, 1, n) ** 1.45; P = np.stack([np.sin(a) * r, np.cos(a) * r - 2.7, 0 * a], 1); P = P[(np.hypot(P[:, 0], P[:, 1]) > 1.15 + .35 * fbm(P[:, 0] / .4, P[:, 1] / .4, 2)) & (P[:, 1] > .4)] if s.age == 'notice' else P; r = np.full(len(P), 1.1) if s.age == 'notice' else r; P[:, 2] = land(P[:, 0], P[:, 1]) - .01; f = Field(blades(G), P, 10); f.size *= lush * (.75 + .6 * (.5 + .5 * fbm(P[:, 0] / .8, P[:, 1] / .8, 3))) * np.clip(r / 1.1, .35, 1); s.F.append(f)
+            n = 15000; a, r = g.uniform(-1.1, 1.1, n), .34 + 6.4 * g.uniform(0, 1, n) ** 1.45; P = np.stack([np.sin(a) * r, np.cos(a) * r - 2.7, 0 * a], 1); o = (P[:, 1] > .75) if s.age == 'spread' else np.full(len(P), True); P, r = P[o], r[o]; P = P[(np.hypot(P[:, 0], P[:, 1]) > 1.15 + .35 * fbm(P[:, 0] / .4, P[:, 1] / .4, 2)) & (P[:, 1] > .4)] if s.age == 'notice' else P; r = np.full(len(P), 1.1) if s.age == 'notice' else r; P[:, 2] = land(P[:, 0], P[:, 1]) - .01; f = Field(blades(G), P, 10); f.size *= lush * (.75 + .6 * (.5 + .5 * fbm(P[:, 0] / .8, P[:, 1] / .8, 3))) * np.clip(r / 1.1, .35, 1); s.F.append(f)
             P = s.spots(g, 34000, 34, 5.6, 1.5); P = P[P[:, 1] > 2.4]; f = Field(grass(G), P, 11); f.size *= 1.1 + np.maximum(P[:, 1], 0) * .03; s.F.append(f)
         P = s.spots(g, 30000, 230, 24, 1.6); f = Field(grass(G, 4, 26, .8, 5, .02), P, 12); f.size *= 1.1 + P[:, 1] * .012; s.F.append(f)
     def wood(s, q, g):
