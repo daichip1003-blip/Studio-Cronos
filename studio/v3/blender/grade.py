@@ -34,4 +34,4 @@ if __name__ == '__main__':
     v = sys.argv[1:]; os.makedirs(v[1], exist_ok=True); n, i = (int(v[5]), int(v[6])) if len(v) > 6 else (1, 0)
     for j, p in enumerate(sorted(q for q in glob.glob(f'{v[0]}/{v[2]}_*.exr') if '~' not in q)):
         d = f"{v[1]}/{os.path.basename(p)[:-4]}.jpg"
-        if j % n == i and not os.path.exists(d): grade(p, d, int(v[3]), int(v[4]), int(p[-8:-4]), 3 if v[0].rstrip('/').endswith('year') else 9 if v[0].rstrip('/').endswith('corridor') else None)
+        if j % n == i and not os.path.exists(d): grade(p, d, int(v[3]), int(v[4]), int(p[-8:-4]), 3 if v[0].rstrip('/').endswith('year') else 9 if v[0].rstrip('/').endswith(('corridor', 'ages')) else None)
