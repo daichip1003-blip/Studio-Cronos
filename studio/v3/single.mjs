@@ -7,7 +7,7 @@ const inner = subs.map(n => main(read(n + '.html')).replace('id="main"', `id="p-
 I = I.replace('</main>', '</main>\n' + inner).replace('href="top.css">', 'href="top.css"><link rel="stylesheet" href="page.css"><link rel="stylesheet" href="single.css">').replace('<script src="top.js"></script>', '<script src="top.js"></script><script src="single.js"></script>')
   .replace(/href="(orekaku|project-02|studio)\.html"/g, 'href="#p-$1"').replaceAll('href="index.html#', 'href="#').replaceAll('href="index.html"', 'href="#film"').replaceAll('../../index.html', game).replaceAll('../next/index.html', clock).replaceAll('../v2/index.html', old);
 mkdirSync(out, { recursive: true }); W(out + '/index.html', I);
-W(out + '/single.css', `main[hidden]{display:none}.sub header:not(.open){background:#0b0806e8}\n`);
+W(out + '/single.css', `main[hidden]{display:none}.sub header:not(.open){background:#0b0806e8}body.sub.sub.sub>header .brand .wm{opacity:1}\n`);
 W(out + '/single.js', `'use strict';
 /* walks between the parts of the site inside one page: #p-name is an inner page, anything else is on the first one */
 {
