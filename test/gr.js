@@ -3,7 +3,7 @@ process.env.KF=require('path').join(__dirname,'..','sp.html');const h=require('.
 await E(()=>{store.d.nick='たろう';store.d.lc='k';title()});await W(500);await shot();
 console.log('ミッション',await E(()=>JSON.stringify([MDAY.length,...Object.entries(MIS).map(([k,v])=>k+v.length+(new Set(v.map(q=>q[0])).size==v.length?'':'!'))])+' 最初 '+GROW.eggs()+' Lv'+GROW.lv().l));
 await E(()=>{select('cpu');SL.cur='J';pSel();SLS.see(1)});await W(500);await shot();
-await E(()=>choose());await W(300);await shot();await E(()=>M.items[0].f());await W(600);await shot();console.log('買った',await E(()=>GROW.eggs()+' '+GROW.open('J')+' '+GROW.open('D')));await E(()=>M.items[0].f());await W(200);console.log('選択へ',await E(()=>scr+SL.cur+SL.mode));
+await E(()=>choose());await W(600);await shot();console.log('持ってない→ガチャ',await E(()=>GROW.open('J')+' '+scr+(document.querySelector('#gch')?'':' BAD')));await E(()=>{CD.give('J','1');title();select('cpu')});await W(200);
 await E(()=>{GROW.add('eg',300);SHOP.menu(0)});await W(300);await shot();await E(()=>{M.items[1].f()});await W(200);await p.touchscreen.tap(480,130);await W(300);await E(()=>SHOP.tap(document.querySelector('[data-i="xp.3"]')));await E(()=>SHOP.tap(document.querySelector('[data-i="gau.1"]')));await W(200);await shot();await E(()=>{for(const q of GIFT.list())GIFT.take(q[0])});console.log('アイテム',await E(()=>JSON.stringify(store.d.ct)));
 // a match with things
 await E(()=>{ONI=0;store.d.lv=1;select('cpu');SL.cur='J';choose()});await W(400);await shot();console.log('使う？',await E(()=>scr+M.items.map(i=>i.t.replace(/<.*/,''))));await E(()=>{M.items[1].f();M.items[2].f();M.items[3]&&M.items[3].f();M.items[0].f()});await p.waitForFunction('G&&G.phase=="fight"&&scr=="game"',null,{timeout:15000});

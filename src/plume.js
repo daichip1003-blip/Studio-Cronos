@@ -29,6 +29,9 @@ V:{hit:'a6',s2:['shot','c5',430],s3:['floor','d4',640],s4:['dive','c4',320],s5:[
 X:{hit:'a4',s2:['ride','c2',470],s3:['up','e4',400],s4:['dive','c2',330],s5:['floor','d4',560],su:['aura','f1',740],su2:['aura','f3',740]},
 W:{hit:'a6',s1:['floor','d4',480],s2:['swing','b2',520],s3:['up','e1',430],s4:['dive','c5',300],s5:['ride','c5',430,{lo:1}],su:['ride','c5',560,{lo:1}],su2:['floor','d4',860]},
 Z:{hit:'a3',s2:['ride','c1',450],s3:['swing','b2',500,{up:1}],s4:['dive','c6',360],s5:['round','b6',560],su:['up','e5',430,{dx:-120}],su2:['aura','f2',700]},
+K:{hit:'a3',s2:['ride','c2',430],s4:['dive','c3',320],s5:['aura','f1',520],su:['aura','f2',720],su2:['aura','f3',640]},
+E:{hit:'a4',s2:['swing','b2',460],s3:['up','e2',420],s4:['dive','c3',320],su:['aura','f1',640],su2:['aura','f5',700]},
+I:{hit:'a6',s2:['swing','b2',420],s3:['up','e3',480],s4:['dive','c6',400],s5:['floor','d6',560,{dx:240}],su:['aura','f4',720],su2:['floor','d2',720]},
 F:{hit:'a4',s3:['up','e2',360],s4:['aura','f5',520],s5:['aura','f1',560],su:['aura','f3',560],su2:['aura','f5',640]}};
 const SPIN={b6:1,f1:1,f3:1,f4:1,f6:1},hx=s=>[1,3,5].map(k=>parseInt(s.substr(k,2),16)),A={}; // A[c] = {t, uv of each piece}
 const list=c=>{const o=T_[c];return[...new Set([o.hit,...Object.keys(o).filter(k=>k!='hit').map(k=>o[k][1])])]};

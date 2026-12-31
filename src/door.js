@@ -1,10 +1,10 @@
 // ---------- the way in: the nine from the start under the name of the game, one touch, a word to everybody, and then the title
 const DOOR={
- up(){const l=$('#load');if(l.querySelector('.gp')||!DATA.im.gt_all)return;const e=document.createElement('div');e.className='gp';e.innerHTML=`<u></u><img src="${DATA.im.gt_all}" alt=""><b class="wd lgo"></b>`;l.prepend(e);l.classList.add('gt1')},
+ up(){/* the music begins by itself wherever the browser lets it; where it does not, with the very first touch, wherever that lands */if(!this.sn){this.sn=1;try{SND.init();SND.music('menu')}catch(e){}}const l=$('#load');if(l.querySelector('.gp')||!DATA.im.gt_all)return;const e=document.createElement('div');e.className='gp';e.innerHTML=`<u></u><img src="${DATA.im.gt_all}" alt=""><b class="wd lgo"></b>`;l.prepend(e);l.classList.add('gt1')},
  open(){const l=$('#load');if(location.protocol=='file:'&&location.hash!='#door')return l.remove();this.up();l.querySelector(':scope>i')?.remove();const p=l.querySelector(':scope>div:not(.gp)');p.className='go';p.textContent='タップでプレイ';l.classList.add('rdy');
   let st=0,t0=performance.now(),T=0;const end=()=>{if(st==2)return;st=2;clearTimeout(T);removeEventListener('keydown',key,true);l.classList.add('bye');setTimeout(()=>l.remove(),420)},
    tap=()=>{if(st==0){st=1;t0=performance.now();try{SND.play('don',.7,1.1)}catch(e){}if(scr!='ttl'&&scr!='cod')return end();/* thrown out of a fight: straight back into it */
-     const n=document.createElement('div');n.className='nte';n.innerHTML='<p>このゲームに登場するキャラクターは、<br>現実世界の人物と一切の関係がありません。</p>';l.append(n);T=setTimeout(end,3600)}else if(st==1&&performance.now()-t0>900)end()},
+     const n=document.createElement('div');n.className='nte';n.innerHTML='<p>本ゲームに登場するキャラクターは、すべて架空の存在であり、<br>実在する人物・団体とは一切関係ありません。</p>';l.append(n);T=setTimeout(end,3600)}else if(st==1&&performance.now()-t0>900)end()},
    key=e=>{e.stopImmediatePropagation();e.preventDefault();if(!e.repeat)tap()};
   l.addEventListener('click',e=>{e.stopPropagation();tap()});addEventListener('keydown',key,true)}};
 gate=()=>DOOR.open();

@@ -33,7 +33,7 @@ title=(old=>()=>{old();PLAY.fn=()=>scr=='ttl'&&PLAY.mark();PLAY.mark();setTimeou
 // only when the line is down it lets everybody through, and asks again next time
 const SIGNUP={on:0,due:()=>!ACC.a&&ACC.can()&&(location.protocol!='file:'||window.SGT),
  open(then){if(then)this.then=then;if(!this.due())return this.out();this.on=1;const me=()=>ACC.a?this.out():this.open();show('mnu');SKIN.el('i');HD('#mnu','アカウントを作ろう','WELCOME');
-  menu('#mnu',[{t:'登録してはじめる',s:'名前とパスワードを決めるだけ',f:()=>ACC.form(1,me)},...(this.no?[{t:'今回はこのまま遊ぶ',s:'電波が悪くて、登録できない時だけ',f:()=>this.out()}]:[])]);
-  $('#side').innerHTML=`<div class="sec">秘密のコード<em>SECRET</em></div><ul class="stp"><li>いちばん長く遊んだ人に、秘密のコードを教える</li><li>順位は、タイトルの「ランキング」で見れる</li></ul><div class="sec">しくみ<em>ABOUT</em></div><ul class="stp"><li>登録は最初の1回だけ。記録と設定が残る</li><li>電話番号もメールもいらない</li><li>名前は順位に出る。本名はやめとこう</li><li>前に作った人は、同じ名前とパスワードで入れる</li></ul>`;if($('#bk'))$('#bk').hidden=true},
+  menu('#mnu',[{t:'登録してはじめる',s:'名前とパスワードを決めるだけ',f:()=>ACC.form(1,me)},{t:'ログイン',s:'前に作った人・ほかの端末から',f:()=>ACC.form(0,me)},...(this.no?[{t:'今回はこのまま遊ぶ',s:'電波が悪くて、登録できない時だけ',f:()=>this.out()}]:[])]);
+  $('#side').innerHTML=`<div class="sec">秘密のコード<em>SECRET</em></div><ul class="stp"><li>いちばん長く遊んだ人に、秘密のコードを教える</li><li>順位は、タイトルの「ランキング」で見れる</li></ul><div class="sec">しくみ<em>ABOUT</em></div><ul class="stp"><li>登録は最初の1回だけ。記録と設定が残る</li><li>電話番号もメールもいらない</li><li>名前は順位に出る。本名はやめとこう</li><li>前に作った人は「ログイン」。同じ名前とパスワードで、どの端末からでも入れる</li></ul>`;if($('#bk'))$('#bk').hidden=true},
  out(){this.on=this.no=0;const f=this.then;this.then=null;title();f&&f()}};
 ACC.make=(old=>async function(...a){try{return await old.apply(this,a)}catch(e){if(SIGNUP.on)SIGNUP.no=1;throw e}})(ACC.make);

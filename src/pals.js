@@ -158,7 +158,7 @@ hDraw=(old=>p=>{const y=GY-p.y,s=p.s||sgn(p.vx)||1,u=p.t+AL-(p.dl||0),fw=(n,x,yy
  old(p)})(hDraw);
 let hMulJ=()=>1;
 // ---- what each of them is good at: a caught fish hurts more, a taunt pays, and an angry man hits harder the less he has left
-const hMul4=(a,d)=>{let m=1;if(a.ch=='B'){if(d.tp4>0)m*=1.25+.2*AB.has(a,'B1');if(a.tau>0)m*=1.4}if(a.ch=='D'){const r=a.hp/a.max;m*=1+(.25+.15*AB.has(a,'D1'))*cl((.75-r)/.55)}if(a.ch=='U'&&AB.has(a,'U1')&&d.x*(d.x-a.x)>0&&Math.abs(d.x)>STG-260)m*=1.3;return m*hMulJ(a,d)};
+const hMul4=(a,d)=>{let m=1;if(a.ch=='B'){if(d.tp4>0)m*=1.25+.2*AB.has(a,'B1');if(a.tau>0)m*=1.4}if(a.ch=='D'||a.ch=='I'){const r=a.hp/a.max;m*=1+(.25+.15*AB.has(a,'D1'))*cl((.75-r)/.55)}if(a.ch=='U'&&AB.has(a,'U1')&&d.x*(d.x-a.x)>0&&Math.abs(d.x)>STG-260)m*=1.3;return m*hMulJ(a,d)};
 hAfter=(old=>(a,d,h,o)=>{old(a,d,h,o);if(a.tau>0&&h.d>12&&!a.cg)a.tau=0})(hAfter);
 hStep=(old=>f=>{if(f.tp4>0&&!--f.tp4||f.tp4>0&&f.st!='hurt'&&f.st!='launch')f.tp4=0;if(f.tau>0){f.tau--;if(G.tick%7==0)P({x:f.x+rnd(-90,90),y:GY-f.y-rnd(80,520),vy:-rnd(1,3),l:22,s0:rnd(14,30),s1:4,k:STAR,pal:PAL.gold})}if(f.ch=='D'&&f.hp>0&&f.hp<f.max*.35&&G.phase=='fight'&&G.tick%14==0)smoke(f.x+rnd(-70,70),GY-f.y-590,1,44,[.72,.58,.52],.35,2);old(f)})(hStep);
 hOver=(old=>f=>{old(f);if(f.tp4>0&&f.st=='hurt'){const[W,H]=FXD.ht2;fxp('ht2',f.x+12,GY-14,175,175*H/W)}})(hOver);

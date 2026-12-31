@@ -21,6 +21,9 @@ const RL={T:{
  X:{n:'自分の図形',d:'円の内がわを使うと、そこが陣地になる。中では自分はかたく、相手はおそい。',p:0.98,k:1,t:1,w:1,s:1,r:1.08},
  W:{n:'場外の釣り人',d:'空中にいる相手、場外の相手には1.35倍。帰ってくる所をねらえ。',p:0.93,k:1.05,t:1,w:.95,s:1,r:1.1},
  Z:{n:'つまみ食い',d:'当てたダメージの一部を食べて回復する。だれかをたおすと大もり。',p:0.97,k:1.08,t:1,w:.86,s:1,r:1.05},
+ K:{n:'人間観察',d:'まわりのだれかが技を出すたびに、観察がたまる。3つで次の技が1.5倍。',p:1.06,k:1,t:1,w:1,s:1,r:1.05},
+ E:{n:'羽根つき名人',d:'空中で4回もとべる。もどってきた羽根を打ち返すほど、強くなる。',p:.98,k:1.05,t:1,w:1.12,s:1.08,r:1.1},
+ I:{n:'くっつく餅',d:'ふっ飛びにくい。床の餅をふんだ相手は、みんな足がにぶる。',p:1.12,k:1.12,t:.88,w:.74,s:.98,r:1.05},
  F:{n:'身がわり',d:'大きい攻撃をくらう瞬間に、近くの相手と入れかわる。10秒に1回。',p:1.02,k:1,t:1,w:1,s:1,r:1.05},
  n:{n:'なす。',d:'なす。',p:1.75,k:1.3,t:.58,w:.6,s:1.02,r:1.05}},
  no:0,of:f=>RL.T[f.ch]||RL.T.F,
@@ -110,7 +113,7 @@ hurt=(old=>(a,d,h,hx,hy,o={})=>{if(!G.br)return old(a,d,h,hx,hy,o);
  if(!RL.no)for(const e of G.f)if(e.ti&&e.ti.t>0&&!e.out&&(e.ti.a==d.side||e.ti.b==d.side)&&a===e){const q=G.f[e.ti.a==d.side?e.ti.b:e.ti.a];if(BR.al(q)&&v>8){RL.blow(e,q,{d:v*.42/Math.max(.2,powr(e,q,{},{})),k:'m',hs:20,bs:10,kb:5},3,2*q.x-d.x)}}
  if(!RL.no)RL.hit(a,d,h,v,ice,o);return r})(hurt);
 AB.spd=(old=>f=>old(f)*(G.br?RL.of(f).s*(f.ch=='V'?1+.04*RL.crowd(f):1)*(f.slw>0?.7:1)*(G.f.some(x=>x.ch=='X'&&x!==f&&RL.zin(x,f))?.6:1):1))(AB.spd);
-AB.jump=(old=>f=>{if(old(f))return true;if(G.br&&f.ch=='m'&&(f.aj||0)<3){f.aj=(f.aj||0)+1;return true}return false})(AB.jump);
+AB.jump=(old=>f=>{if(old(f))return true;if(G.br&&'mE'.includes(f.ch)&&(f.aj||0)<3){f.aj=(f.aj||0)+1;return true}return false})(AB.jump);
 BR.back=(old=>function(f,k){old.call(this,f,k);f.hg=f.lgn=f.adg=f.ffl=f.adt=f.slw=f.lmk=f.lmc=f.btr=f.bnn=0;f.alpha=1;f.ti=f.zo=f.bal=f.sw=null;f.jt=-9999;f.py_=null})(BR.back);
 BR.push=(old=>function(){old.call(this);if(G.phase=='fight')RL.tick()})(BR.push);
 BR.tags=(old=>function(){this.front();RL.draw();old.call(this)})(BR.tags);

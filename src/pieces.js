@@ -39,7 +39,7 @@ BR.start=(old=>async function(o){const r=await old.call(this,o);pack('g_bxr').ca
 newGame=(old=>o=>{BX.L=[];old(o);G.kl=[]})(newGame);
 BR.bg=(old=>function(b){old.call(this,b);BX.back()})(BR.bg);
 // jumping on the wind
-AB.jump=(old=>f=>{const r=old(f);if(r&&G&&G.br&&f.ch=='m'){const x=f.x,y=f.y;BX.put(20,u=>BX.q('kaz',x,GY-y+20*u,130,.6*BX.io(u,.1,.5),0,0,0,1,130*BX.T.kaz?.r*(.7+.5*u)),1)}return r})(AB.jump);
+AB.jump=(old=>f=>{const r=old(f);if(r&&G&&G.br&&'mE'.includes(f.ch)){const x=f.x,y=f.y;BX.put(20,u=>BX.q('kaz',x,GY-y+20*u,130,.6*BX.io(u,.1,.5),0,0,0,1,130*BX.T.kaz?.r*(.7+.5*u)),1)}return r})(AB.jump);
 RL.hit=(old=>function(a,d,h,v,ice,o){const c=a.rlc,g=a.gauge,sw=a.ti&&a.ti.t,X=d.x,Y=d.y;old.call(this,a,d,h,v,ice,o);switch(a.ch){
  case'k':if(a.rlc==26&&c!=26)for(const q of RL.near(a,X,Y,640,d))BX.fly('hno',X,GY-Y-300,q,230,16);break;
  case'i':if(ice)BX.pop('kor',d,300,640,26,.8,{b:1,x:X,y:GY-Y,g:[.35,1]});break;
