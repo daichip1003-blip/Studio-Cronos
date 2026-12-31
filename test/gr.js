@@ -13,5 +13,5 @@ await E(()=>launch({...LASTO},true));console.log('再戦 効果',await E(()=>[G.
 for(let v=0;v<3;v++){await E(v=>MYP.open(v),v);await W(300);await shot()}await E(()=>{MYP.open(1);SHOP.tap(document.querySelector('[data-m="t"]'))});await W(200);await shot();
 // training lets everybody in; a run with the gauntlet
 await E(()=>{title();select('free');SL.cur='F';pSel()});await W(300);await shot();await E(()=>choose());await W(300);console.log('練習',await E(()=>scr));
-await E(()=>{title();DAY.on=1;DAY.start('k',0)});await p.waitForFunction('G&&G.phase=="fight"&&scr=="game"',null,{timeout:15000});await play();await p.waitForFunction('scr=="res"',null,{timeout:12000});await W(1500);await shot();console.log('今日の影',await E(()=>JSON.stringify(store.d.dq)));
+await E(()=>{for(const d of[1,2,3])GROW.add('ny'+d);title();DAY.on=1;DAY.start('k',0)});await p.waitForFunction('G&&G.phase=="fight"&&scr=="game"',null,{timeout:15000});await play();await p.waitForFunction('scr=="res"',null,{timeout:12000});await W(1500);await shot();console.log('今日の影',await E(()=>JSON.stringify(store.d.dq)));
 console.log('errors',er);process.exit()})()
