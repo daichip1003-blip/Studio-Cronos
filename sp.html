@@ -942,7 +942,7 @@ p.wrt{display:none;flex:none;align-items:center;gap:8px;margin:6px 4px 10px;font
 <div class="scr" id="cod"><div class="shade"></div><div class="hd"></div><div class="out"></div><div class="msg"></div><div class="keys"></div><div class="foot">もどる</div></div>
 <div class="scr" id="how"><div class="pan"></div><div class="hd"></div><div class="how"></div><div class="foot"></div></div>
 <div id="nw"></div><div id="toast"></div></div></div><div id="pad"></div><div id="load"><div>よみこみ中</div><i><b></b></i></div></div>
-<script>document.write('<script src="data/base15.js'+(/github\.io$/.test(location.hostname)?'?v=c1ceb1f4':'')+'"><\/script>')</script><script>
+<script>document.write('<script src="data/base15.js'+(/github\.io$/.test(location.hostname)?'?v=26ca5ba4':'')+'"><\/script>')</script><script>
 // ---------- what went wrong, kept on this phone only: the last few errors, where they happened and how often. it is shown to nobody until its owner copies it
 const DIAG={l:[],hot:0,ht:0,
  load(){try{const l=JSON.parse(localStorage.getItem('kakuge_log')||'[]');this.l=Array.isArray(l)?l.filter(e=>e&&typeof e.m=='string').slice(-12):[]}catch(e){this.l=[]}},
@@ -4102,18 +4102,18 @@ const ACC={a:null,st:'',bz:0,
  swap(k){try{k?localStorage.setItem('kakuge_key',k):localStorage.removeItem('kakuge_key')}catch(e){}RANK.k=null;RANK.kk=k||null;RANK.at=DAY.at=0;DAY.l=null},
  // the running account: take in what another phone left, leave what is new here
  async sync(force){const a=this.a;if(!a||!this.can()||scr=='game')return;if(this.bz)return this.bz;const now=JSON.stringify(this.pick());if(!force&&now==this.last&&Date.now()-(this.at||0)<6e4)return;this.st='go';return this.bz=(async()=>{const got=await this.pull(a);if(this.a!=a)return;if(got===null){this.st='no';return}
-   let mine=this.good(this.pick()),out=mine;if(got&&got.t>(a.t||0)){const her=this.good(got.d);out=now!=a.h?this.merge(her,mine):this.merge(mine,her);if(scr=='game'||scr=='vs'||scr=='load'){this.st='';return}this.put(out)}
+   let mine=this.good(this.pick()),out=mine;if(got&&got.t>(a.t||0)){const her=this.good(got.d);out=now!=a.h?this.merge(her,mine):this.merge(mine,her);if(scr=='game'||scr=='vs'||scr=='load'){this.st='';return}this.put(out)}else if(got){TAB.take(got.d);store.save()}   // an older note may still know of something: the counts only ever go up
    const s=JSON.stringify(this.pick());if(got&&s==JSON.stringify(got.d)){a.t=got.t;a.h=this.last=s;this.at=Date.now();this.keep();this.st='ok';return}
    const t=Date.now(),r=await this.talk(a.k,'',await this.note(a.k,STAG,await this.lock(a,{v:1,t,d:JSON.parse(s)})));if(r.took){a.t=t;a.h=this.last=s;this.at=Date.now();this.keep();this.st='ok'}else this.st='no'})().catch(()=>{this.st='no'}).then(()=>{this.bz=0;this.fn&&this.fn()})},
  async make(n,pw){const a=await this.derive(n,pw),old=await this.pull(a);if(old===null)throw Error('net');if(old)return this.enter(a,old);const ok=RANK.me()&&RANK.k,t=Date.now(),d=this.good({...this.pick(),nick:store.d.nick||n}),r=await this.talk(a.k,'',await this.note(a.k,STAG,await this.lock(a,{v:1,t,d})));if(!r.took)throw Error('net');
   // the record moves over: the old signature leaves an empty note, so nobody stands on the board twice
   if(store.d.dy&&ok)this.talk(ok,'',await this.note(ok,DAY.tag(),JSON.stringify({n:'',c:'k',p:0,i:1}))).catch(()=>{});
   if(store.d.rk&&ok)this.talk(ok,'',await this.note(ok,RTAG,JSON.stringify({n:'',c:'k',p:0,i:1}))).catch(()=>{});
-  try{localStorage.removeItem('kakuge_guest')}catch(e){}this.swap(a.k);this.a=a;this.put(d);a.t=t;a.h=this.last=JSON.stringify(this.pick());this.at=Date.now();this.keep();RANK.sync(1);DAY.sync(1);return'new'},
- enter(a,old){try{if(!this.a)localStorage.setItem('kakuge_guest',JSON.stringify({d:this.pick(),k:RANK.me()&&RANK.k}))}catch(e){}this.swap(a.k);this.a=a;this.put(this.good(old.d));a.t=old.t;a.h=this.last=JSON.stringify(this.pick());this.at=Date.now();this.keep();RANK.sync(1);DAY.sync(1);return'in'},
+  try{localStorage.removeItem('kakuge_guest')}catch(e){}this.swap(a.k);this.a=a;TAB.own();this.put(d);a.t=t;a.h=this.last=JSON.stringify(this.pick());this.at=Date.now();this.keep();RANK.sync(1);DAY.sync(1);return'new'},
+ enter(a,old){try{if(!this.a)localStorage.setItem('kakuge_guest',JSON.stringify({d:this.pick(),k:RANK.me()&&RANK.k}))}catch(e){}this.swap(a.k);this.a=a;TAB.own();this.put(this.good(old.d));a.t=old.t;a.h=this.last=JSON.stringify(this.pick());this.at=Date.now();this.keep();RANK.sync(1);DAY.sync(1);return'in'},
  async login(n,pw){const a=await this.derive(n,pw),old=await this.pull(a);if(old===null)throw Error('net');if(!old)throw Error('none');return this.enter(a,old)},
  // what the phone held before the login comes back
- async out(){await this.sync(1);if(this.st!='ok')throw Error('net');let g=null;try{g=JSON.parse(localStorage.getItem('kakuge_guest')||'null');localStorage.removeItem('kakuge_guest')}catch(e){}this.a=null;this.keep();this.swap(g&&/^[0-9a-f]{64}$/.test(g.k)?g.k:null);this.put(g?this.good(g.d):{});RANK.l=(RANK.l||[]).filter(r=>r);this.last=this.st=''},
+ async out(){await this.sync(1);if(this.st!='ok')throw Error('net');let g=null;try{g=JSON.parse(localStorage.getItem('kakuge_guest')||'null');localStorage.removeItem('kakuge_guest')}catch(e){}this.a=null;this.keep();this.swap(g&&/^[0-9a-f]{64}$/.test(g.k)?g.k:null);TAB.own();this.put(g?this.good(g.d):{});RANK.l=(RANK.l||[]).filter(r=>r);this.last=this.st=''},
  // ---- screens
  menu(back){show('mnu');SKIN.el('i');HD('#mnu','アカウント','ACCOUNT');const me=()=>this.menu(back),a=this.a,can=this.can();const nk={t:'表示名',s:store.d.nick||'まだ決めてない',f:()=>RANK.ask(me,me)};
   menu('#mnu',can?a?[{t:'いま保存する',s:()=>({go:'保存中…',ok:'保存ずみ',no:'つながらなかった'})[this.st]||'',f:()=>{this.sync(1);me()}},nk,{t:'ログアウト',f:()=>this.leave(me)},{t:'もどる',f:back}]:[{t:'新しく作る',s:'名前とパスワードを決める',f:()=>this.form(1,me)},{t:'ログイン',s:'もう作ってある',f:()=>this.form(0,me)},nk,{t:'もどる',f:back}]:[nk,{t:'もどる',f:back}],{back});
@@ -4577,7 +4577,7 @@ sprite=(old=>(k,d)=>{if(k[0]!='W')return old(k,d);const f=d.f,m=META[k];if(f)shP
 
 // ---------- the big files arrive one by one: sound, and one pack per fighter
 // the stamp of this build (build.py fills it in). On the plain web page the game asks for the newest stamp and reloads itself on the title screen, so nobody is left on an old copy
-const BV='c1ceb1f4',BD='1/1 0:04';let frT=-1e9;function fresh(){if(!OUT||!/^http/.test(location.protocol)||performance.now()-frT<2e4)return;frT=performance.now();fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():BV).then(t=>{t=t.trim();if(/^\w{8}$/.test(t)&&t!=BV&&t!='44982ddd'&&!location.search.includes(t)&&(scr=='ttl'||SIGNUP.on&&scr=='mnu'))location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{})}
+const BV='26ca5ba4',BD='1/1 0:14';let frT=-1e9;function fresh(){if(!OUT||!/^http/.test(location.protocol)||performance.now()-frT<2e4)return;frT=performance.now();fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():BV).then(t=>{t=t.trim();if(/^\w{8}$/.test(t)&&t!=BV&&t!='44982ddd'&&!location.search.includes(t)&&(scr=='ttl'||SIGNUP.on&&scr=='mnu'))location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&scr=='ttl')fresh()});
 // a pack is fetched as text and read as plain data. it used to come in as a <script>, and the browser never lets go of the text of a script again: some 3 MB for every fighter that ever stood in the ring, until a phone closed the page around the thirtieth place.
 // where fetching is not allowed (opened as a file, or the page's own rules) the script is still there to fall back on
@@ -6231,7 +6231,7 @@ const GROW={
  // what has been taken out of the present box: levels up to l, steps of missions. whoever comes from before the box has had it all already
  bx(){return store.d.bx||(store.d.bx=this.had(store.d.ct))},
  had(ct){const k=store.d.ct;store.d.ct=ct||{};const m={};for(const[a,t]of this.snap())m[a]=t;const l=this.lv().l;store.d.ct=k;return{l,m}},
- eggs(){let e=GST+this.n('eg')-this.n('es')+this.mis();for(const k of'dbop')e+=Math.min(this.n('g'+k),this.n('h'+k));for(let l=Math.min(this.bx().l,this.lv().l);l>1;l--)e+=this.pay(l);return Math.max(0,e)},
+ eggs(){let e=GST+this.n('eg')-this.n('es')+this.mis();for(const k of'dbop')e+=Math.min(this.n('g'+k),this.n('h'+k));for(let l=Math.min(this.bx().l,this.lv().l);l>1;l--)e+=this.pay(l);return e},
  open(c){return!LOCKS.includes(c)||this.n('u'+c)>0},
  all(){return this.eggs()+GIFT.list().reduce((a,g)=>a+g[2],0)},
  have(k){return Math.max(0,this.n('b'+k)+Math.min(this.n('c'+k),this.n('r'+k))-this.n('v'+k))},
@@ -6270,7 +6270,7 @@ const GROW={
    $('#side').innerHTML=`<div class="sec">効果<em>EFFECT</em></div><ul>${Object.keys(GIT).map(k=>`<li>${GIT[k][0]}<b>${GIT[k][1]}${this.left(k)?`　あと${this.left(k)}戦`:''}</b></li>`).join('')}</ul>`};me()},
  // ---- the merging of two copies of one account
  mct(a,b){const r={};for(const o of[a||{},b||{}])for(const d in o){const t=r[d]=r[d]||{};for(const k in o[d])t[k]=Math.max(t[k]||0,o[d][k])}return r},
- gct(o){const r={};if(o&&typeof o=='object')for(const d of Object.keys(o).slice(0,12))if(/^[0-9a-z]{6}$/.test(d)&&o[d]&&typeof o[d]=='object'){r[d]={};for(const k of Object.keys(o[d]).slice(0,700))if(/^[a-zA-Z0-9.]{1,8}$/.test(k)&&Number.isInteger(o[d][k])&&o[d][k]>=0&&o[d][k]<1e9)r[d][k]=o[d][k]}return r},
+ gct(o){const r={};if(o&&typeof o=='object')for(const d of Object.keys(o).slice(0,80))if(/^[0-9a-z]{6}$/.test(d)&&o[d]&&typeof o[d]=='object'){r[d]={};for(const k of Object.keys(o[d]).slice(0,700))if(/^[a-zA-Z0-9.]{1,8}$/.test(k)&&Number.isInteger(o[d][k])&&o[d][k]>=0&&o[d][k]<1e9)r[d][k]=o[d][k]}return r},
  gdq(q){if(!q||!Number.isInteger(q.d)||!Number.isInteger(q.c))return;const n={};for(const k of Object.keys(q.n||{}).slice(0,200))if(/^[a-z0-9.]{1,6}$/.test(k)&&Number.isInteger(q.n[k])&&q.n[k]>=0)n[k]=q.n[k];return{d:q.d,c:q.c&31,n}},
  mdq(a,b){if(!a||!b)return a||b;if(a.d!=b.d)return a.d>b.d?a:b;const n={...a.n};for(const k in b.n)n[k]=Math.max(n[k]||0,b.n[k]);return{d:a.d,c:a.c|b.c,n}}};
 // ---------- what my own fighter does, written down beside the fight. it only looks: nothing in here may change a fight
@@ -6629,7 +6629,7 @@ const CD={
  grow(id,v){const a=this.all()[id];if(!a||a[2]||!(v>0))return;const d=ONR.dev(),x=a[3]=a[3]||{};x[d]=(x[d]||0)+Math.round(v)},
  feed(id,v){v=Math.min(v|0,this.stock());if(v<=0)return 0;GROW.add('sx',v);if(id)this.grow(id,v);else GROW.add('xp',v);this.put();return v},
  // ---- the copies of one account
- good(o){const r={};if(o&&typeof o=='object')for(const id of Object.keys(o).slice(0,6000)){const a=o[id];if(!/^[0-9a-zA-Z]{2,6}$/.test(id)||!Array.isArray(a)||typeof a[0]!='string'||a[0].length!=2||!SRS[a[0][1]]||!HERO.includes(a[0][0])||!Number.isInteger(a[1])||a[1]<0||a[1]>1e8)continue;const e=[a[0],a[1]];if(typeof a[2]=='string'&&/^[0-9a-zA-Z]{1,6}$/.test(a[2])||a[3])e[2]=typeof a[2]=='string'&&/^[0-9a-zA-Z]{0,6}$/.test(a[2])?a[2]:'';if(a[3]&&typeof a[3]=='object'){const x={};for(const d of Object.keys(a[3]).slice(0,12))if(/^[0-9a-z]{6}$/.test(d)&&Number.isInteger(a[3][d])&&a[3][d]>0&&a[3][d]<1e8)x[d]=a[3][d];e[3]=x}r[id]=e}return r},
+ good(o){const r={};if(o&&typeof o=='object')for(const id of Object.keys(o).slice(0,6000)){const a=o[id];if(!/^[0-9a-zA-Z]{2,6}$/.test(id)||!Array.isArray(a)||typeof a[0]!='string'||a[0].length!=2||!SRS[a[0][1]]||!HERO.includes(a[0][0])||!Number.isInteger(a[1])||a[1]<0||a[1]>1e8)continue;const e=[a[0],a[1]];if(typeof a[2]=='string'&&/^[0-9a-zA-Z]{1,6}$/.test(a[2])||a[3])e[2]=typeof a[2]=='string'&&/^[0-9a-zA-Z]{0,6}$/.test(a[2])?a[2]:'';if(a[3]&&typeof a[3]=='object'){const x={};for(const d of Object.keys(a[3]).slice(0,80))if(/^[0-9a-z]{6}$/.test(d)&&Number.isInteger(a[3][d])&&a[3][d]>0&&a[3][d]<1e8)x[d]=a[3][d];e[3]=x}r[id]=e}return r},
  merge(a,b){const r={...(a||{})};for(const id in b||{}){const q=r[id],w=b[id];if(!q){r[id]=w;continue}const x={...(q[3]||{})};for(const d in w[3]||{})x[d]=Math.max(x[d]||0,w[3][d]);const g=[q[2]||'',w[2]||''].sort().pop(),e=[q[0],Math.min(q[1],w[1])];if(g||Object.keys(x).length)e[2]=g;if(Object.keys(x).length)e[3]=x;r[id]=e}return r}};
 RECK.push('cd','cu','cf','lk','gh');
 ACC.good=(old=>function(o){const r=old.call(this,o);if(!o)return r;if(o.cd)r.cd=CD.good(o.cd);const I=s=>typeof s=='string'&&/^[0-9a-zA-Z]{2,6}$/.test(s);if(o.cu&&typeof o.cu=='object'){r.cu={};for(const c of HERO)if(I(o.cu[c]))r.cu[c]=o.cu[c]}if(Array.isArray(o.cf))r.cf=o.cf.filter(I).slice(0,3);if(I(o.lk))r.lk=o.lk;if(Array.isArray(o.gh))r.gh=GHI.good(o.gh);return r})(ACC.good);
@@ -6974,5 +6974,29 @@ GIFT.take=(old=>function(k){if(k==ADM.K){const v=ADM.left();if(v>0){GROW.add('h'
 GROW.eggs=(old=>function(){return old.call(this)+ADM.out()})(GROW.eggs);
 // ---------- 1戦だけ: one against one, or everybody against everybody with three of the machine's
 function versusCpu(){duo('1戦だけ','VERSUS CPU',{s:'1対1で、サクッと1本',f:()=>levels()},{s:'CPU 3人と、最後の1人になるまで',f:()=>levels(1)})}
+
+// ---------- the game may be open twice on one phone, and every page keeps the whole record in its head: the older one, writing it down, wiped out what the newer one had spent and won.
+// so before writing, and whenever another page has written, the counts of both are laid together. they only ever go up, so nothing is counted twice and nothing comes back
+const TAB={K:'kakuge1',s:null,k:null,F:['ct','cd','bx','gh','dq','pl','on','fr','hs','hsk','hsi','hsc','max','guard','wins'],
+ rd(k){try{return localStorage.getItem(k)}catch(e){return null}},
+ who(){try{return(JSON.parse(this.rd('kakuge_acc')||'null')||{}).k||''}catch(e){return''}},
+ own(){this.s=this.rd(this.K);this.k=this.who()},
+ take(o){const a=ACC.good(o),b=ACC.good(ACC.pick()),m=ACC.merge(a,b);for(const k of this.F)if(m[k]!==undefined)store.d[k]=m[k]},
+ // another page has written. 1 = laid together, 0 = it belongs to somebody else by now, so this page has nothing more to say
+ look(){const t=this.rd(this.K);if(t===this.s)return 1;if(this.who()!==this.k){this.away();return 0}let o;try{o=JSON.parse(t)}catch(e){}if(o&&typeof o=='object')this.take(o);this.s=t;return 1},
+ away(){if(this.gone)return;this.gone=1;const t=setInterval(()=>{if(scr=='game'||scr=='vs')return;clearInterval(t);location.reload()},400)}};
+store.save=(old=>function(){if(TAB.s!==null&&!TAB.look())return;old.call(this);TAB.s=TAB.rd(TAB.K)})(store.save);
+ACC.keep=(old=>function(){old.call(this);TAB.k=TAB.who()})(ACC.keep);
+ACC.load=(old=>function(){const r=old.call(this);TAB.k=TAB.who();TAB.s='';if(TAB.rd(TAB.K)===null)TAB.s=null;else TAB.look();return r})(ACC.load);
+addEventListener('storage',e=>{if(TAB.s===null||e.key!=TAB.K&&e.key!='kakuge_acc'&&e.key!==null)return;if(e.key=='kakuge_acc'&&TAB.who()===TAB.k)return;TAB.look();if(scr=='ttl')GIFT.mark()});
+// a new edition is looked for once a minute as well while the first screen stands there
+setInterval(()=>{if(scr=='ttl'&&!document.hidden)fresh()},6e4);
+// ---------- the purse. everything is added up first and only then kept from falling under nothing: with the floor put in too early, presents stayed there however much was spent.
+// who has spent too much because of that owes nothing: fg lifts the purse back to nothing. the highest fg of all phones counts, so two phones do not lift it twice
+GROW.fg=()=>Object.values(store.d.ct||{}).reduce((a,o)=>Math.max(a,o.fg||0),0);
+GROW.raw=(old=>function(){return old.call(this)+this.fg()})(GROW.eggs);
+GROW.eggs=function(){return Math.max(0,this.raw())};
+GROW.even=function(){const r=this.raw();if(r>=0||CLK.now()>=JST(2027,1,9))return;const w=this.fg()-r;this.add('fg',w-((this.ct()[ONR.dev()]||{}).fg||0));store.save()};
+title=(old=>()=>{GROW.even();old()})(title);
 
 </script></body></html>

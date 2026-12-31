@@ -34,7 +34,7 @@ const GROW={
  // what has been taken out of the present box: levels up to l, steps of missions. whoever comes from before the box has had it all already
  bx(){return store.d.bx||(store.d.bx=this.had(store.d.ct))},
  had(ct){const k=store.d.ct;store.d.ct=ct||{};const m={};for(const[a,t]of this.snap())m[a]=t;const l=this.lv().l;store.d.ct=k;return{l,m}},
- eggs(){let e=GST+this.n('eg')-this.n('es')+this.mis();for(const k of'dbop')e+=Math.min(this.n('g'+k),this.n('h'+k));for(let l=Math.min(this.bx().l,this.lv().l);l>1;l--)e+=this.pay(l);return Math.max(0,e)},
+ eggs(){let e=GST+this.n('eg')-this.n('es')+this.mis();for(const k of'dbop')e+=Math.min(this.n('g'+k),this.n('h'+k));for(let l=Math.min(this.bx().l,this.lv().l);l>1;l--)e+=this.pay(l);return e},
  open(c){return!LOCKS.includes(c)||this.n('u'+c)>0},
  all(){return this.eggs()+GIFT.list().reduce((a,g)=>a+g[2],0)},
  have(k){return Math.max(0,this.n('b'+k)+Math.min(this.n('c'+k),this.n('r'+k))-this.n('v'+k))},
@@ -73,7 +73,7 @@ const GROW={
    $('#side').innerHTML=`<div class="sec">効果<em>EFFECT</em></div><ul>${Object.keys(GIT).map(k=>`<li>${GIT[k][0]}<b>${GIT[k][1]}${this.left(k)?`　あと${this.left(k)}戦`:''}</b></li>`).join('')}</ul>`};me()},
  // ---- the merging of two copies of one account
  mct(a,b){const r={};for(const o of[a||{},b||{}])for(const d in o){const t=r[d]=r[d]||{};for(const k in o[d])t[k]=Math.max(t[k]||0,o[d][k])}return r},
- gct(o){const r={};if(o&&typeof o=='object')for(const d of Object.keys(o).slice(0,12))if(/^[0-9a-z]{6}$/.test(d)&&o[d]&&typeof o[d]=='object'){r[d]={};for(const k of Object.keys(o[d]).slice(0,700))if(/^[a-zA-Z0-9.]{1,8}$/.test(k)&&Number.isInteger(o[d][k])&&o[d][k]>=0&&o[d][k]<1e9)r[d][k]=o[d][k]}return r},
+ gct(o){const r={};if(o&&typeof o=='object')for(const d of Object.keys(o).slice(0,80))if(/^[0-9a-z]{6}$/.test(d)&&o[d]&&typeof o[d]=='object'){r[d]={};for(const k of Object.keys(o[d]).slice(0,700))if(/^[a-zA-Z0-9.]{1,8}$/.test(k)&&Number.isInteger(o[d][k])&&o[d][k]>=0&&o[d][k]<1e9)r[d][k]=o[d][k]}return r},
  gdq(q){if(!q||!Number.isInteger(q.d)||!Number.isInteger(q.c))return;const n={};for(const k of Object.keys(q.n||{}).slice(0,200))if(/^[a-z0-9.]{1,6}$/.test(k)&&Number.isInteger(q.n[k])&&q.n[k]>=0)n[k]=q.n[k];return{d:q.d,c:q.c&31,n}},
  mdq(a,b){if(!a||!b)return a||b;if(a.d!=b.d)return a.d>b.d?a:b;const n={...a.n};for(const k in b.n)n[k]=Math.max(n[k]||0,b.n[k]);return{d:a.d,c:a.c|b.c,n}}};
 // ---------- what my own fighter does, written down beside the fight. it only looks: nothing in here may change a fight
