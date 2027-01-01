@@ -7,6 +7,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy; from ages import *
 N = 192; W = TAU / N
+CALM, TIPS = .045, .10   # hardly at all: a leaf goes two or three points of a phone in eight seconds, seen only by whoever looks for it
 def rest(o):
     L = [o] + list(o.children); R = []
     for q in L:
@@ -25,8 +26,8 @@ def sway(R, f, ph, k):
     """a breath of wind: the stem leans from its foot, the leaves follow a little later and lift at their tips"""
     t = f * W; lean = lambda d: wind(t + d, ph) - wind(d, ph); trem = lambda p: (math.sin(4 * t + p) - math.sin(p)) * .5 - (math.sin(8 * t + p) - math.sin(p)) * .25
     for q, a, v in R:
-        h = .062; u = np.clip(v[:, 2] / h, 0, 1.4); r = np.clip((np.hypot(v[:, 0] - .005 * u, v[:, 1]) - .003) / .026, 0, 1.6); side = np.sign(v[:, 0]); b = np.array([lean(-.5 * x) for x in (0, .5, 1)]); far = np.interp(r, (0, .8, 1.6), b); x = u ** 1.7 * .019 * k * far; y = u ** 1.7 * .0040 * k * wind(t, ph + 2)
-        flap = np.where(side > 0, trem(ph), trem(ph + 1.9)) * .0034 * k * r ** 1.5 * (u > .5); w = v.astype('f8'); w[:, 0] += x; w[:, 1] += y; w[:, 2] += flap - x * x / (2 * h) - side * r * .0016 * k * far; 
+        h = .062; u = np.clip(v[:, 2] / h, 0, 1.4); r = np.clip((np.hypot(v[:, 0] - .005 * u, v[:, 1]) - .003) / .026, 0, 1.6); side = np.sign(v[:, 0]); b = np.array([lean(-.5 * x) for x in (0, .5, 1)]); far = np.interp(r, (0, .8, 1.6), b); far = far * CALM; x = u ** 1.7 * .019 * k * far; y = u ** 1.7 * .0040 * CALM * k * wind(t, ph + 2)
+        flap = np.where(side > 0, trem(ph), trem(ph + 1.9)) * .0034 * TIPS * k * r ** 1.5 * (u > .5); w = v.astype('f8'); w[:, 0] += x; w[:, 1] += y; w[:, 2] += flap - x * x / (2 * h) - side * r * .0016 * k * far; 
         if q.type == 'MESH': a.foreach_set('co', w.ravel().astype('f')); q.data.update(); continue
         w = np.concatenate([w, np.ones((len(w), 1))], 1).reshape(len(a), 16).astype('f')
         for i, p in enumerate(a): p.foreach_set('co', w[i])
