@@ -1,7 +1,7 @@
 # after.py's frames to films: after.sh PYTHON REELDIR tall|wide. The bridge goes into the end of the opening film (in place of the standing picture), the loop becomes after-KIND.mp4, its first frame the still.
 set -e; P=$1 F=$2 K=$3; D=$(cd "$(dirname "$0")" && pwd); M=$D/../media; [ $K = tall ] && { S="1080 2160"; s=720:1440; } || { S="1600 900"; s=1120:630; }
 rm -rf $F/lay; $P $D/lay.py $F $F/lay/ages $K; for i in 0 1 2 3; do $P $D/grade.py $F/lay/ages $F/run $K $S 4 $i & done; wait; rm -rf $F/lay
-for v in "" -s; do [ -z $v ] && { f=null; q=21; r=6500k; c=17; } || { f=scale=$s:flags=lanczos; q=23; r=2800k; c=18; }
+for v in "" -s; do [ -z $v ] && { f=null; q=21; r=6500k; c=20; } || { f=scale=$s:flags=lanczos; q=23; r=1700k; c=23; }
 ffmpeg -v error -y -framerate 24 -start_number 25 -i $F/run/${K}_%04d.jpg -vf $f -c:v libx264 -preset slow -crf $q -maxrate $r -bufsize 12M -pix_fmt yuv420p -profile:v high -g 48 -an -movflags +faststart $M/after-$K$v.mp4
 ffmpeg -v error -y -i $M/film-$K$v.mp4 -framerate 24 -i $F/run/${K}_%04d.jpg -filter_complex "[0:v]trim=end_frame=320,setpts=PTS-STARTPTS,format=yuv420p[a];[1:v]$f,trim=end_frame=25,setpts=PTS-STARTPTS,format=yuv420p,setsar=1[b];[a]setsar=1[c];[c][b]concat=n=2:v=1[o]" -map "[o]" -map 0:a -c:v libx264 -preset slow -crf $c -maxrate $r -bufsize 12M -pix_fmt yuv420p -profile:v high -g 48 -movflags +faststart -c:a copy $F/film-$K$v.mp4; done
 $P -c "import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2],quality=82,method=6)" $F/run/${K}_0025.jpg $M/end-$K.webp; ls -la $F/film-$K* $M/after-$K*
