@@ -12,7 +12,7 @@ newGame=(old=>o=>{old(o);G.f.forEach((f,i)=>{if(f.ch!='n'||f.sx||!(o.sx?o.sx[i]:
 // the button is made only when the wall of faces is opened for the first time
 select=(old=>m=>{old(m);SUPER(SUP)})(select);
 // for the one who runs the game. it stands on no list and in no count. only a slow print of it is kept here, so the source tells nothing
-const OWNB={K:'698da3ca0cdacf715c943deb801f6225c9e8abe5cdbcfae877bc247a93e11d00',n:8000,z:0,
- async see(v){if(v.length!=12)return 0;try{const k=await crypto.subtle.importKey('raw',SIG.te.encode(v),'PBKDF2',false,['deriveBits']);return SIG.hx(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:SIG.te.encode('orekaku-box-1'),iterations:600000},k,256)))==this.K}catch(e){return 0}},
+const OWNB={K:'807a1db097e395dab577ce85319f70798f8d04a2dbc73562e0a188bbaabb31c0',n:8000,z:0,
+ async see(v){try{const k=await crypto.subtle.importKey('raw',SIG.te.encode(v),'PBKDF2',false,['deriveBits']);return SIG.hx(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:SIG.te.encode('orekaku-box-1'),iterations:600000},k,256)))==this.K}catch(e){return 0}},
  give(){GROW.add('eg',this.n);store.save();ACC.sync(1);SND.coin(.9,1.2);buzz(60)}};
 SUPER.ask=(old=>async function(v,no){if(OWNB.z)return;OWNB.z=1;try{const y=await OWNB.see(v);if(scr!='cod')return;if(!y)return await old.call(this,v,no);OWNB.give();no();document.querySelector('#cod .msg').innerHTML=`${egg(OWNB.n)} をもらった`}finally{OWNB.z=0}})(SUPER.ask);

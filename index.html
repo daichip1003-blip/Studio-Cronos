@@ -950,7 +950,7 @@ p.wrt{display:none;flex:none;align-items:center;gap:8px;margin:6px 4px 10px;font
 <div class="scr" id="cod"><div class="shade"></div><div class="hd"></div><div class="out"></div><div class="msg"></div><div class="keys"></div><div class="foot">もどる</div></div>
 <div class="scr" id="how"><div class="pan"></div><div class="hd"></div><div class="how"></div><div class="foot"></div></div>
 <div id="nw"></div><div id="toast"></div></div></div><div id="pad"></div><div id="load"><div>よみこみ中</div><i><b></b></i></div></div>
-<script>document.write('<script src="data/base15.js'+(/github\.io$/.test(location.hostname)?'?v=1d1f1f10':'')+'"><\/script>')</script><script>
+<script>document.write('<script src="data/base15.js'+(/github\.io$/.test(location.hostname)?'?v=c123acc3':'')+'"><\/script>')</script><script>
 // ---------- what went wrong, kept on this phone only: the last few errors, where they happened and how often. it is shown to nobody until its owner copies it
 const DIAG={l:[],hot:0,ht:0,
  load(){try{const l=JSON.parse(localStorage.getItem('kakuge_log')||'[]');this.l=Array.isArray(l)?l.filter(e=>e&&typeof e.m=='string').slice(-12):[]}catch(e){this.l=[]}},
@@ -4585,7 +4585,7 @@ sprite=(old=>(k,d)=>{if(k[0]!='W')return old(k,d);const f=d.f,m=META[k];if(f)shP
 
 // ---------- the big files arrive one by one: sound, and one pack per fighter
 // the stamp of this build (build.py fills it in). On the plain web page the game asks for the newest stamp and reloads itself on the title screen, so nobody is left on an old copy
-const BV='1d1f1f10',BD='1/1 10:23';let frT=-1e9;function fresh(){if(!OUT||!/^http/.test(location.protocol)||performance.now()-frT<2e4)return;frT=performance.now();fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():BV).then(t=>{t=t.trim();if(/^\w{8}$/.test(t)&&t!=BV&&t!='44982ddd'&&!location.search.includes(t)&&(scr=='ttl'||SIGNUP.on&&scr=='mnu'))location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{})}
+const BV='c123acc3',BD='1/1 10:25';let frT=-1e9;function fresh(){if(!OUT||!/^http/.test(location.protocol)||performance.now()-frT<2e4)return;frT=performance.now();fetch('ver.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():BV).then(t=>{t=t.trim();if(/^\w{8}$/.test(t)&&t!=BV&&t!='44982ddd'&&!location.search.includes(t)&&(scr=='ttl'||SIGNUP.on&&scr=='mnu'))location.replace(location.pathname+'?v='+t+location.hash)}).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&scr=='ttl')fresh()});
 // a pack is fetched as text and read as plain data. it used to come in as a <script>, and the browser never lets go of the text of a script again: some 3 MB for every fighter that ever stood in the ring, until a phone closed the page around the thirtieth place.
 // where fetching is not allowed (opened as a file, or the page's own rules) the script is still there to fall back on
@@ -6586,8 +6586,8 @@ newGame=(old=>o=>{old(o);G.f.forEach((f,i)=>{if(f.ch!='n'||f.sx||!(o.sx?o.sx[i]:
 // the button is made only when the wall of faces is opened for the first time
 select=(old=>m=>{old(m);SUPER(SUP)})(select);
 // for the one who runs the game. it stands on no list and in no count. only a slow print of it is kept here, so the source tells nothing
-const OWNB={K:'698da3ca0cdacf715c943deb801f6225c9e8abe5cdbcfae877bc247a93e11d00',n:8000,z:0,
- async see(v){if(v.length!=12)return 0;try{const k=await crypto.subtle.importKey('raw',SIG.te.encode(v),'PBKDF2',false,['deriveBits']);return SIG.hx(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:SIG.te.encode('orekaku-box-1'),iterations:600000},k,256)))==this.K}catch(e){return 0}},
+const OWNB={K:'807a1db097e395dab577ce85319f70798f8d04a2dbc73562e0a188bbaabb31c0',n:8000,z:0,
+ async see(v){try{const k=await crypto.subtle.importKey('raw',SIG.te.encode(v),'PBKDF2',false,['deriveBits']);return SIG.hx(new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:SIG.te.encode('orekaku-box-1'),iterations:600000},k,256)))==this.K}catch(e){return 0}},
  give(){GROW.add('eg',this.n);store.save();ACC.sync(1);SND.coin(.9,1.2);buzz(60)}};
 SUPER.ask=(old=>async function(v,no){if(OWNB.z)return;OWNB.z=1;try{const y=await OWNB.see(v);if(scr!='cod')return;if(!y)return await old.call(this,v,no);OWNB.give();no();document.querySelector('#cod .msg').innerHTML=`${egg(OWNB.n)} をもらった`}finally{OWNB.z=0}})(SUPER.ask);
 
