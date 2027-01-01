@@ -93,7 +93,7 @@ BR.fall=(old=>function(f){if(TRK.on()&&TRK.me(f))TRK.of().fall++;return old.call
  const acc={r:null};
  RUN.start=(old=>function(...a){if(!DAY.on)acc.r=null;return old.apply(this,a)})(RUN.start);
  RUN.won=(old=>function(ok){const s=this.s,g=G;if(s&&g&&!g.bonus&&!g.gw_){g.gw_=1;const[a,b]=g.f,S=sum(a,b,!!ok),own=[];if(!s.day&&ok){if(b.c.boss)own.push(b.ch=='f'?'b0':'b5');if(s.next.type=='e')own.push('el');if(s.next.mod)own.push('md')}if(s.day&&ok&&store.d.dwd!=s.day){store.d.dwd=s.day;own.push('dy')}
-   const R=GROW.done(s.day?'d':'s',{...S,own});if(R){const q=acc.r;acc.r=s.day||!q?R:{...R,L0:q.L0,x:q.x+R.x,got:q.got+R.got,dn:[...q.dn,...R.dn],news:[...q.news.filter(z=>!R.news.some(y=>y[0]==z[0])),...R.news]}}}return old.call(this,ok)})(RUN.won);
+   const R=GROW.done(s.day?'d':'s',{...S,own});if(R){const q=acc.r;acc.r=s.day||!q?R:{...R,L0:q.L0,x:q.x+R.x,got:q.got+R.got,dn:[...q.dn,...R.dn],cd:R.cd&&q.cd&&R.cd.id==q.cd.id?{...R.cd,a:q.cd.a}:R.cd,news:[...q.news.filter(z=>!R.news.some(y=>y[0]==z[0])),...R.news]}}}return old.call(this,ok)})(RUN.won);
  RUN.over=(old=>function(){old.call(this);GROW.strip(acc.r);acc.r=null})(RUN.over);
  DAY.over=(old=>function(ok,L,p){const i=DMED.findIndex(m=>p>=m[0]);if(i>=0)for(let k=i;k<3;k++)GROW.up('d','m'+(k+1));GROW.daily();store.save();old.call(this,ok,L,p);GROW.strip(acc.r);acc.r=null})(DAY.over);
  BR.res=(old=>function(){const g=G,f=g&&g.br&&!g.opt.tr&&!WT.on&&g.f[this.me],T=f&&TRK.of(),win=f&&g.kow==f.side,R=f&&GROW.done('r',{...sum(f,null,win),net:!!BN.on,k:BN.on?1:ONI?2:XPK[store.d.lv]||1,own:[['ko',f.kos||0],...(win&&!T.fall?['nf']:[]),...((f.rk||9)<3?['t2']:[]),...((f.kos||0)>2?['k3']:[]),...(f.kos?[]:['r1'])]});old.call(this);GROW.strip(R)})(BR.res)}
