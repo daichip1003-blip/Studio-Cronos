@@ -115,3 +115,11 @@ p.wrt{display:none;flex:none;align-items:center;gap:8px;margin:6px 4px 10px;font
 .ptp ul{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0;margin:0}.ptp li{position:relative;list-style:none;height:372px;overflow:hidden;background:linear-gradient(var(--sc),var(--sd) 70%,#101218)}.ptp li.no{background:#14161e;box-shadow:inset 0 0 0 3px #ffffff1f}.ptp li .fc{position:relative;width:300px;height:276px;margin:0 auto;overflow:hidden}.ptp li>b,.ptp li>u{display:block;padding:0 22px;text-decoration:none;color:#fff;white-space:nowrap}.ptp li>b{font:900 40px/1.2 NJ}.ptp li>u{font:400 28px/1.2 AN,NJ;color:#ffe3a1}.ptp li svg{position:absolute;right:16px;top:16px;width:60px;height:60px;padding:12px;box-sizing:border-box;border-radius:50%;background:#0b0c11b0}.ptp li.sp{box-shadow:inset 0 0 0 7px #5fe08a}
 /* rewards of three figures */
 .ms:has(.vgt) li{grid-template-columns:1fr auto auto;gap:0 20px}.ms:has(.vgt) li b{white-space:nowrap}.ms .vgt{margin:0 0 12px;font-size:27px;color:#ffe08a}
+
+#same{position:absolute;inset:0 calc(0px - var(--x));z-index:30;background:#040306d9;display:flex;align-items:center;justify-content:center;touch-action:none}
+#same>div{width:1420px;height:980px;padding:28px 36px 0;background:#15121a;color:#fff;display:flex;flex-direction:column;box-sizing:border-box}
+#same h3{flex:none;margin:0 0 20px;font:900 52px NJ;display:flex;align-items:center}
+#same h3 small{font:400 36px AN,NJ;color:#fffb;margin-left:20px;flex:1}
+#same h3 button{border:0;height:84px;padding:0 48px;font:900 32px NJ;background:#f3f1ec;color:#111}
+#same .shp{flex:1;min-height:0;display:flex;flex-direction:column}
+#same .shp .gr{grid-template-columns:repeat(5,1fr)}
